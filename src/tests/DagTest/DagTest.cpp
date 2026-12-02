@@ -883,7 +883,7 @@ struct NodeEditorLiveScriptItem
             // No parameters.
             break;
         case dag::NodeEditorCommand::COMMAND_CREATE_NODE:
-                cmdSys.makeItSo(opcode, cmd, {nodeClass, nodeName}, nullptr);
+            cmdSys.makeItSo(opcode, cmd, {nodeClass, nodeName}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_CONNECT:
             // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);

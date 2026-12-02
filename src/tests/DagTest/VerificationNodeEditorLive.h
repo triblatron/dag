@@ -221,6 +221,11 @@ public:
 
     void configure(dagbase::ConfigurationElement& config);
 
+    VerificationNodeEditorLive* clone() const override
+    {
+        return new VerificationNodeEditorLive(*this);
+    }
+
     dagbase::Status makeItSo(const std::pmr::vector<dagbase::Variant>& args, std::pmr::vector<dagbase::Variant>* results) override;
 
     void verify();
