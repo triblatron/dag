@@ -12,6 +12,7 @@
 #include "core/GraphNode.h"
 #include "NodeEditorLive.h"
 #include "test/TestUtils.h"
+
 #include <gtest/gtest.h>
 
 struct ExistingNodeEditorLive
@@ -218,7 +219,7 @@ public:
         _caseName = name;
     }
 
-    void configure(dagbase::ConfigurationElement& config) override;
+    void configure(dagbase::ConfigurationElement& config);
 
     dagbase::Status makeItSo(const std::pmr::vector<dagbase::Variant>& args, std::pmr::vector<dagbase::Variant>* results) override;
 
@@ -227,6 +228,10 @@ private:
     std::string _caseName;
     std::string _str;
 public:
+    dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_UNKNOWN};
+    std::string filename;
+    std::vector<std::pair<dagbase::NodeID, dagbase::NodeID>> order;
+    std::vector<dagbase::NodeID> cycle;
     std::string description;
     dagbase::Status status{dagbase::Status::STATUS_OK};
     dagbase::Status actualStatus{dagbase::Status::STATUS_OK};

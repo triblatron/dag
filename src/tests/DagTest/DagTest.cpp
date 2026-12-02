@@ -34,6 +34,7 @@
 #include <memory_resource>
 
 #include "VerificationNodeEditorLive.h"
+#include "core/CommandSystem.h"
 
 class MemoryNodeLibraryTest : public ::testing::TestWithParam<std::tuple<const char*, const char*, size_t, const char*, dagbase::PortDirection::Direction, double>>
 {
@@ -722,21 +723,300 @@ private:
 
 struct NodeEditorLiveScriptItem
 {
-    void configure(dagbase::ConfigurationElement& config)
+
+    void configure(dagbase::ConfigurationElement& config, dag::NodeEditorLive& sut, dagbase::CommandSystem& cmdSys)
     {
-        cmd = new VerificationNodeEditorLive(new dag::NodeEditorCommand(nullptr));
-        cmd->configure(config);
+        dagbase::ConfigurationElement::readConfig<dag::NodeEditorCommand::Command>(config, "cmd", &dag::NodeEditorCommand::parseCommand, &opcode);
+
+        switch (opcode)
+        {
+        case dag::NodeEditorCommand::COMMAND_NOP:
+            // No parameters.
+            break;
+        case dag::NodeEditorCommand::COMMAND_CREATE_NODE:
+            dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
+            dagbase::ConfigurationElement::readConfig(config, "nodeName", &nodeName);
+            break;
+        case dag::NodeEditorCommand::COMMAND_CONNECT:
+            dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
+            dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
+            break;
+        case dag::NodeEditorCommand::COMMAND_DISCONNECT:
+            dagbase::ConfigurationElement::readConfig(config, "signalPath", &signalPath);
+            dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
+            dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SELECT:
+            dagbase::ConfigurationElement::readConfig<dag::NodeEditorInterface::SelectionMode>(config, "selectionMode", &dag::NodeEditorInterface::parseSelectionMode, &selectionMode);
+            if (auto element = config.findElement("selection"); element)
+            {
+                element->eachChild([this](dagbase::ConfigurationElement& child) {
+                    if (child.value().index() == dagbase::Variant::TYPE_INTEGER)
+                        selection.emplace_back(child.asInteger());
+
+                    return true;
+                    });
+            }
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
+            // No parameters.
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
+            if (auto element = config.findElement("graphPath"); element)
+            {
+                element->eachChild([this](dagbase::ConfigurationElement& child) {
+                    auto value = child.asInteger();
+
+                    graphChildPath.emplace_back(value);
+
+                    return true;
+                });
+            }
+            break;
+        case dag::NodeEditorCommand::COMMAND_DELETE_NODE:
+            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            break;
+        case dag::NodeEditorCommand::COMMAND_COPY_NODE:
+            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            break;
+        case dag::NodeEditorCommand::COMMAND_COMPARE_NODES:
+            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            dagbase::ConfigurationElement::readConfig(config, "otherNode", &otherNodeId);
+            dagbase::ConfigurationElement::readConfig<dagbase::ComparisonFlags>(config, "comparisonFlags", &dagbase::parseComparisonFlags, &cmpFlags);
+            break;
+        case dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE:
+            dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_BROWSE_DOWN:
+            break;
+        case dag::NodeEditorCommand::COMMAND_BROWSE_UP:
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_POSITION:
+            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            dagbase::ConfigurationElement::readConfig(config, "x", &position[0]);
+            dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SAVE:
+            break;
+        case dag::NodeEditorCommand::COMMAND_LOAD:
+            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            break;
+        case dag::NodeEditorCommand::COMMAND_SERIALISE:
+            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_DESERIALISE:
+            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
+            if (auto element = config.findElement("order"); element)
+            {
+                element->eachChild([this](dagbase::ConfigurationElement& child) {
+                    if (child.numChildren() == 2)
+                    {
+                        decltype(order)::value_type entry;
+                        entry.first = child.child(0)->asInteger(-1);
+                        entry.second = child.child(1)->asInteger(-1);
+                        order.emplace_back(entry);
+                    }
+                    return true;
+                });
+            }
+            dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_ADD_PORT:
+            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            dagbase::ConfigurationElement::readConfig(config, "name", &portName);
+            dagbase::ConfigurationElement::readConfig<dagbase::PortDirection::Direction>(config, "direction", &dagbase::PortDirection::parseFromString, &portDirection);
+            dagbase::ConfigurationElement::readConfig<dagbase::Port::PortFlags>(config, "portFlags", &dagbase::Port::parsePortFlags, &portFlags);
+            dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_DELETE_PORT:
+            dagbase::ConfigurationElement::readConfig(config, "port", &portId);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE:
+            dagbase::ConfigurationElement::readConfig(config, "port", &portId);
+            dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE:
+            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            dagbase::ConfigurationElement::readConfig<dagbase::Node::Active>(config, "commented", &dagbase::Node::parseActive, &active);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH:
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS:
+            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT:
+            dagbase::ConfigurationElement::readConfig(config, "funcName", &funcName);
+
+            break;
+        default:
+            break;
+        }
+        _config = &config;
     }
 
-    void makeItSo(dag::NodeEditorLive& sut, const std::string &caseName)
+    void makeItSo(dag::NodeEditorLive& sut, dagbase::CommandSystem& cmdSys, std::ostringstream* recordStr, std::istringstream** playbackStr, const std::string &caseName)
     {
-        done = true;
-        cmd->setNodeEditor(&sut);
-        cmd->decoratee()->setNodeEditor(&sut);
-        dagbase::Status actualStatus{dagbase::Status::STATUS_UNKNOWN};
-
+        cmd = dynamic_cast<VerificationNodeEditorLive *>(cmdSys.instantiateCommand(opcode));
+        if (cmd)
+            cmd->configure(*_config);
         std::pmr::vector<dagbase::Variant> results;
-        actualStatus = cmd->makeItSo({}, &results);
+        switch (opcode)
+        {
+        case dag::NodeEditorCommand::COMMAND_NOP:
+            // No parameters.
+            break;
+        case dag::NodeEditorCommand::COMMAND_CREATE_NODE:
+                cmdSys.makeItSo(opcode, cmd, {nodeClass, nodeName}, nullptr);
+            break;
+        case dag::NodeEditorCommand::COMMAND_CONNECT:
+            // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
+            // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
+            break;
+        case dag::NodeEditorCommand::COMMAND_DISCONNECT:
+            // dagbase::ConfigurationElement::readConfig(config, "signalPath", &signalPath);
+            // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
+            // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SELECT:
+            // dagbase::ConfigurationElement::readConfig<dag::NodeEditorInterface::SelectionMode>(config, "selectionMode", &dag::NodeEditorInterface::parseSelectionMode, &selectionMode);
+            // if (auto element = config.findElement("selection"); element)
+            // {
+            //     element->eachChild([this](dagbase::ConfigurationElement& child) {
+            //         if (child.value().index() == dagbase::Variant::TYPE_INTEGER)
+            //             selection.emplace_back(child.asInteger());
+            //
+            //         return true;
+            //         });
+            // }
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
+            // No parameters.
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
+            // if (auto element = config.findElement("graphPath"); element)
+            // {
+            //     element->eachChild([this](dagbase::ConfigurationElement& child) {
+            //         auto value = child.asInteger();
+            //
+            //         graphChildPath.emplace_back(value);
+            //
+            //         return true;
+            //     });
+            // }
+            break;
+        case dag::NodeEditorCommand::COMMAND_DELETE_NODE:
+            // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            break;
+        case dag::NodeEditorCommand::COMMAND_COPY_NODE:
+            // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            break;
+        case dag::NodeEditorCommand::COMMAND_COMPARE_NODES:
+            // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            // dagbase::ConfigurationElement::readConfig(config, "otherNode", &otherNodeId);
+            // dagbase::ConfigurationElement::readConfig<dagbase::ComparisonFlags>(config, "comparisonFlags", &dagbase::parseComparisonFlags, &cmpFlags);
+            break;
+        case dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE:
+            // dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
+            //
+            break;
+        case dag::NodeEditorCommand::COMMAND_BROWSE_DOWN:
+            break;
+        case dag::NodeEditorCommand::COMMAND_BROWSE_UP:
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_POSITION:
+            // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            // dagbase::ConfigurationElement::readConfig(config, "x", &position[0]);
+            // dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SAVE:
+            break;
+        case dag::NodeEditorCommand::COMMAND_LOAD:
+            // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            break;
+        case dag::NodeEditorCommand::COMMAND_SERIALISE:
+            // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_DESERIALISE:
+            // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
+            // if (auto element = config.findElement("order"); element)
+            // {
+            //     element->eachChild([this](dagbase::ConfigurationElement& child) {
+            //         if (child.numChildren() == 2)
+            //         {
+            //             decltype(order)::value_type entry;
+            //             entry.first = child.child(0)->asInteger(-1);
+            //             entry.second = child.child(1)->asInteger(-1);
+            //             order.emplace_back(entry);
+            //         }
+            //         return true;
+            //     });
+            // }
+            // dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_ADD_PORT:
+            // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            // dagbase::ConfigurationElement::readConfig(config, "name", &portName);
+            // dagbase::ConfigurationElement::readConfig<dagbase::PortDirection::Direction>(config, "direction", &dagbase::PortDirection::parseFromString, &portDirection);
+            // dagbase::ConfigurationElement::readConfig<dagbase::Port::PortFlags>(config, "portFlags", &dagbase::Port::parsePortFlags, &portFlags);
+            // dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_DELETE_PORT:
+            // dagbase::ConfigurationElement::readConfig(config, "port", &portId);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE:
+            // dagbase::ConfigurationElement::readConfig(config, "port", &portId);
+            // dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE:
+            // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            // dagbase::ConfigurationElement::readConfig<dagbase::Node::Active>(config, "commented", &dagbase::Node::parseActive, &active);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH:
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS:
+            // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+
+            break;
+        case dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT:
+            // dagbase::ConfigurationElement::readConfig(config, "funcName", &funcName);
+
+            break;
+        default:
+            break;
+
+        }
 
         done = true;
     }
@@ -745,7 +1025,74 @@ struct NodeEditorLiveScriptItem
 
     bool done{ false };
 
+    void set(std::string_view name, dagbase::Variant value)
+    {
+        if (name == "nodeClass")
+        {
+            nodeClass = value.asString();
+        }
+        else if (name == "nodeName")
+        {
+            nodeName = value.asString();
+        }
+        else if (name == "fromPort")
+        {
+            fromPort = value.asInteger();
+        }
+        else if (name == "toPort")
+        {
+            toPort = value.asInteger();
+        }
+        else if (name == "signalPath")
+        {
+            signalPath = value.asInteger();
+        }
+        else if (name == "node")
+        {
+            nodeId = value.asInteger();
+        }
+        else if (name == "otherNode")
+        {
+            otherNodeId = value.asInteger();
+        }
+        else if (name == "selectionMode")
+        {
+            selectionMode = static_cast<dag::NodeEditorInterface::SelectionMode>(value.asUint32());
+        }
+        else if (name == "filename")
+        {
+            filename = value.asString();
+        }
+    }
 
+public:
+    dag::NodeEditorCommand::Command opcode{ dag::NodeEditorCommand::COMMAND_UNKNOWN };
+    using NodeIDArray = std::vector<dagbase::NodeID>;
+    NodeIDArray selection;
+    std::string nodeClass;
+    std::string nodeName;
+    dagbase::PortID fromPort{ dagbase::PortID::INVALID_ID };
+    dagbase::PortID toPort{ dagbase::PortID::INVALID_ID };
+    dagbase::SignalPathID signalPath{ dagbase::SignalPathID::INVALID_ID };
+    dagbase::NodeID nodeId;
+    dagbase::NodeID otherNodeId;
+    dag::NodeEditorInterface::SelectionMode selectionMode{ dag::NodeEditorInterface::SELECTION_UNKNOWN };
+    dag::NodeEditorLive::GraphChildPath graphChildPath;
+    std::string filename;
+    std::vector<std::pair<dagbase::NodeID, dagbase::NodeID>> order;
+    std::vector<dagbase::NodeID> cycle;
+    float position[2]{};
+    dagbase::ComparisonFlags cmpFlags{dagbase::CMP_NONE};
+    dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_OBJECT_GRAPH};
+    dagbase::PortID portId{dagbase::PortID::INVALID_ID};
+    std::string portName;
+    dagbase::PortDirection::Direction portDirection{dagbase::PortDirection::DIR_UNKNOWN};
+    dagbase::Port::PortFlags portFlags{dagbase::Port::FLAGS_NONE};
+    dagbase::Variant portValue;
+    dagbase::Node::Active active{dagbase::Node::ACTIVE_ON};
+    std::string funcName;
+private:
+    dagbase::ConfigurationElement* _config{nullptr};
 };
 
 class NodeEditorLiveScript
@@ -754,18 +1101,43 @@ public:
     void configure(dagbase::ConfigurationElement& config)
     {
         dagbase::ConfigurationElement::readConfigVector(config, "cases", &_cases);
-        dagbase::ConfigurationElement::readConfigVector(config, "items", &_items);
+        if (auto element=config.findElement("items"); element)
+        {
+            element->eachChild([this](dagbase::ConfigurationElement& child) {
+                NodeEditorLiveScriptItem item;
+
+                item.configure(child, *_sut, _cmdSys);
+                _items.emplace_back(item);
+                return true;
+            });
+        }
+    }
+
+    void registerCommands()
+    {
+        registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_NODE);
     }
 
     void setUp()
     {
-        _sut = new dag::NodeEditorLive();
+        _sut = new dag::NodeEditorLive;
         _sut->setService(&_service);
+        registerCommands();
     }
 
     void tearDown()
     {
         delete _sut;
+    }
+
+    void registerCommand(dag::NodeEditorCommand::Command cmd)
+    {
+        auto command = new dag::NodeEditorCommand(nullptr);
+        command->cmd = cmd;
+        auto verification = new VerificationNodeEditorLive(command);
+        verification->setNodeEditor(_sut);
+        verification->cmd = cmd;
+        _cmdSys.registerCommand(cmd, verification);
     }
 
     void makeItSo();
@@ -774,6 +1146,9 @@ private:
     CaseArray _cases;
     using ItemArray = std::vector<NodeEditorLiveScriptItem>;
     ItemArray _items;
+    dagbase::CommandSystem _cmdSys;
+    std::ostringstream* _recordStr{nullptr};
+    std::istringstream* _playbackStr{nullptr};
     dag::NodeEditorLive* _sut{nullptr};
     TestService _service;
 };
@@ -789,7 +1164,7 @@ void NodeEditorLiveScript::makeItSo()
             // Make the substitutions
             for (const auto& sub : currentCase.subs)
             {
-                _items[sub.commandIndex].cmd->set(sub.name, sub.value);
+                _items[sub.commandIndex].set(sub.name, sub.value);
             }
 
             for (const auto& assertion : currentCase.assertions)
@@ -799,7 +1174,7 @@ void NodeEditorLiveScript::makeItSo()
 
             for (auto& item : _items)
             {
-                item.makeItSo(*_sut, currentCase.name);
+                item.makeItSo(*_sut, _cmdSys, _recordStr, &_playbackStr, currentCase.name);
             }
             tearDown();
         }
@@ -810,7 +1185,7 @@ void NodeEditorLiveScript::makeItSo()
         // Original pattern with no explicit cases, just an implicit one with no substitutions
         for (auto item : _items)
         {
-            item.makeItSo(*_sut, "<implicit>");
+            item.makeItSo(*_sut, _cmdSys, _recordStr, &_playbackStr, "<implicit>");
         }
         tearDown();
     }
@@ -824,26 +1199,25 @@ void NodeEditorLiveScript::makeItSo()
 
 class NodeEditorLive_testScripted : public ::testing::TestWithParam<std::tuple<const char*>>
 {
-public:
+protected:
     void SetUp() override;
     void TearDown() override;
-protected:
     NodeEditorLiveScript _script;
-    dag::NodeEditorLive* _sut{ nullptr };
+    dagbase::ConfigurationElement* _scriptConfig{nullptr};
 };
 
 void NodeEditorLive_testScripted::SetUp()
 {
     auto scriptFilename = std::get<0>(GetParam());
     dagbase::Lua lua;
-    auto scriptConfig = dagbase::ConfigurationElement::fromFile(lua, scriptFilename);
-    ASSERT_NE(nullptr, scriptConfig);
-    _script.configure(*scriptConfig);
-    delete scriptConfig;
+    _scriptConfig = dagbase::ConfigurationElement::fromFile(lua, scriptFilename);
+    ASSERT_NE(nullptr, _scriptConfig);
+    _script.configure(*_scriptConfig);
 }
 
 void NodeEditorLive_testScripted::TearDown()
 {
+    delete _scriptConfig;
 }
 
 TEST_P(NodeEditorLive_testScripted, testExpectedValue)
@@ -856,6 +1230,7 @@ TEST_P(NodeEditorLive_testScripted, testExpectedValue)
 }
 
 INSTANTIATE_TEST_SUITE_P(NodeEditorLive, NodeEditorLive_testScripted, ::testing::Values(
+    std::make_tuple("etc/tests/NodeEditorLive/CreateNode.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/AttachScriptThenSerialise.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/AttachScriptCreateTemplateThenInstantiate.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CreateEnumTyped.lua"),

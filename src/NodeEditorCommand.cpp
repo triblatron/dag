@@ -6,6 +6,8 @@
 
 #include "NodeEditorCommand.h"
 
+#include <memory_resource>
+
 #include "MemoryNodeLibrary.h"
 #include "io/StreamFactory.h"
 #include "io/BackingStore.h"
@@ -19,153 +21,6 @@ namespace dag
     _decoratee(decoratee)
     {
         // Do nothing.
-    }
-
-    void NodeEditorCommand::configure(dagbase::ConfigurationElement& config)
-    {
-        dagbase::ConfigurationElement::readConfig<Command>(config, "cmd", &parseCommand, &cmd);
-
-        switch (cmd)
-        {
-        case COMMAND_NOP:
-            // No parameters.
-            break;
-        case COMMAND_CREATE_NODE:
-            dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
-            dagbase::ConfigurationElement::readConfig(config, "nodeName", &nodeName);
-            break;
-        case COMMAND_CONNECT:
-            dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
-            dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
-            break;
-        case COMMAND_DISCONNECT:
-            dagbase::ConfigurationElement::readConfig(config, "signalPath", &signalPath);
-            dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
-            dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
-
-            break;
-        case COMMAND_SELECT:
-            dagbase::ConfigurationElement::readConfig<dag::NodeEditorInterface::SelectionMode>(config, "selectionMode", &dag::NodeEditorInterface::parseSelectionMode, &selectionMode);
-            if (auto element = config.findElement("selection"); element)
-            {
-                element->eachChild([this](dagbase::ConfigurationElement& child) {
-                    if (child.value().index() == dagbase::Variant::TYPE_INTEGER)
-                        selection.emplace_back(child.asInteger());
-
-                    return true;
-                    });
-            }
-
-            break;
-        case COMMAND_CREATE_CHILD:
-            // No parameters.
-            break;
-        case COMMAND_SET_ACTIVE_GRAPH:
-            if (auto element = config.findElement("graphPath"); element)
-            {
-                element->eachChild([this](dagbase::ConfigurationElement& child) {
-                    auto value = child.asInteger();
-
-                    graphChildPath.emplace_back(value);
-
-                    return true;
-                });
-            }
-            break;
-        case COMMAND_DELETE_NODE:
-            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            break;
-        case COMMAND_COPY_NODE:
-            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            break;
-        case COMMAND_COMPARE_NODES:
-            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            dagbase::ConfigurationElement::readConfig(config, "otherNode", &otherNodeId);
-            dagbase::ConfigurationElement::readConfig<dagbase::ComparisonFlags>(config, "comparisonFlags", &dagbase::parseComparisonFlags, &cmpFlags);
-            break;
-        case COMMAND_CREATE_TEMPLATE:
-            dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
-
-            break;
-        case COMMAND_BROWSE_DOWN:
-            break;
-        case COMMAND_BROWSE_UP:
-            break;
-        case COMMAND_SET_POSITION:
-            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            dagbase::ConfigurationElement::readConfig(config, "x", &position[0]);
-            dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
-
-            break;
-        case COMMAND_SAVE:
-            break;
-        case COMMAND_LOAD:
-            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            break;
-        case COMMAND_SERIALISE:
-            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
-
-            break;
-        case COMMAND_DESERIALISE:
-            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
-
-            break;
-        case COMMAND_TOPO_SORT:
-            if (auto element = config.findElement("order"); element)
-            {
-                element->eachChild([this](dagbase::ConfigurationElement& child) {
-                    if (child.numChildren() == 2)
-                    {
-                        decltype(order)::value_type entry;
-                        entry.first = child.child(0)->asInteger(-1);
-                        entry.second = child.child(1)->asInteger(-1);
-                        order.emplace_back(entry);
-                    }
-                    return true;
-                });
-            }
-            dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
-
-            break;
-        case COMMAND_ADD_PORT:
-            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            dagbase::ConfigurationElement::readConfig(config, "name", &portName);
-            dagbase::ConfigurationElement::readConfig<dagbase::PortDirection::Direction>(config, "direction", &dagbase::PortDirection::parseFromString, &portDirection);
-            dagbase::ConfigurationElement::readConfig<dagbase::Port::PortFlags>(config, "portFlags", &dagbase::Port::parsePortFlags, &portFlags);
-            dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
-
-            break;
-        case COMMAND_DELETE_PORT:
-            dagbase::ConfigurationElement::readConfig(config, "port", &portId);
-
-            break;
-        case COMMAND_SET_PORT_VALUE:
-            dagbase::ConfigurationElement::readConfig(config, "port", &portId);
-            dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
-
-            break;
-        case COMMAND_SET_NODE_ACTIVE:
-            dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            dagbase::ConfigurationElement::readConfig<dagbase::Node::Active>(config, "commented", &dagbase::Node::parseActive, &active);
-
-            break;
-        case COMMAND_EVALUATE_GRAPH:
-
-            break;
-        case COMMAND_LOAD_SCRIPTS:
-            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-
-            break;
-        case COMMAND_ATTACH_SCRIPT:
-            dagbase::ConfigurationElement::readConfig(config, "funcName", &funcName);
-
-            break;
-        default:
-            break;
-        }
-
     }
 
     void NodeEditorCommand::reset()
@@ -191,45 +46,76 @@ namespace dag
             return dagbase::Status{dagbase::Status::STATUS_OK};
         case COMMAND_CREATE_NODE:
         {
-            return nodeEditor()->createNode(nodeClass, nodeName);
-            break;
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            return nodeEditor()->createNode(args[0].asString(), args[1].asString());
         }
         case COMMAND_CONNECT:
         {
-            return nodeEditor()->connect(fromPort, toPort);
-            break;
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            return nodeEditor()->connect(dagbase::PortID(args[0].asUint32()), dagbase::PortID(args[1].asUint32()));
         }
         case COMMAND_DISCONNECT:
         {
-            return nodeEditor()->disconnect(signalPath);
-            break;
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            return nodeEditor()->disconnect(dagbase::SignalPathID(args[0].asUint32()));
         }
         case COMMAND_SELECT:
         {
-            dag::SelectionInterface::Cont a;
-            for (auto id : selection)
+            if (args.size() != 2)
             {
-                if (auto node = nodeEditor()->activeGraph()->node(id); node)
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+
+            dag::SelectionInterface::Cont a;
+            auto selection = std::get<dagbase::Value::TYPE_VECTOR>(args[0].as<dagbase::Value>().value());
+            for (auto id : *selection)
+            {
+                if (auto node = nodeEditor()->activeGraph()->node(dagbase::NodeID(std::get<dagbase::Value::TYPE_UINT32>(id.value()))); node)
                 {
                     a.emplace(node);
                 }
             }
+            auto selectionMode = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dag::NodeEditorLive::SelectionMode>();
+
             return nodeEditor()->select(selectionMode, a);
-            break;
         }
         case COMMAND_CREATE_CHILD:
         {
             return nodeEditor()->createChild();
-            break;
         }
         case COMMAND_SET_ACTIVE_GRAPH:
+        {
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            std::vector<std::uint32_t> graphChildPath;
+            auto a = std::get<dagbase::Value::TYPE_VECTOR>(args[0].as<dagbase::Value>().value());
+            graphChildPath.reserve(graphChildPath.size());
+            for (auto id : *a)
+            {
+                graphChildPath.emplace_back(std::get<dagbase::Value::TYPE_UINT32>(id.value()));
+            }
             return nodeEditor()->setActiveGraph(graphChildPath);
-
-            break;
+        }
         case COMMAND_DELETE_NODE:
-            return nodeEditor()->deleteNode(nodeId);
+        {
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
 
-            break;
+            return nodeEditor()->deleteNode(dagbase::NodeID(std::get<dagbase::Value::TYPE_UINT32>(args[1].as<dagbase::Value>().value())));
+        }
         case COMMAND_COPY_NODE:
         {
             return nodeEditor()->copyNodes();
@@ -238,12 +124,22 @@ namespace dag
         }
         case COMMAND_COMPARE_NODES:
         {
-            return nodeEditor()->compareNodes(cmpFlags);
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
 
-            break;
+            auto cmpFlags = std::get<dagbase::EnumValue>(args[0].as<dagbase::Value>().value()).get<dagbase::ComparisonFlags>();
+            return nodeEditor()->compareNodes(cmpFlags);
         }
         case COMMAND_CREATE_TEMPLATE:
         {
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+
+            auto nodeClass = *std::get<dagbase::Value::TYPE_STRING>(args[0].as<dagbase::Value>().value());
             return nodeEditor()->createTemplate(nodeClass);
 
             break;
@@ -262,10 +158,17 @@ namespace dag
         }
         case COMMAND_SET_POSITION:
         {
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+
+            auto nodeId = dagbase::NodeID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
+            auto position = std::get<dagbase::Value::TYPE_VEC2>(args[1].as<dagbase::Value>().value());
             auto node = nodeEditor()->activeGraph()->node(nodeId);
             if (node)
             {
-                node->setPosition(position[0], position[1]);
+                node->setPosition(position.x, position.y);
                 return dagbase::Status{dagbase::Status::STATUS_OK};
             }
             break;
@@ -285,11 +188,21 @@ namespace dag
         }
         case COMMAND_LOAD:
         {
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto filename = args[0].asString();
             return nodeEditor()->load(filename.c_str());
-            break;
         }
         case COMMAND_SERIALISE:
         {
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto filename = args[0].asString();
+            auto serialiseFormat = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dag::NodeEditorLive::SerialiseFormat>();
             auto backingStore = dagbase::createBackingStore("FileBackingStore");
             if (!backingStore)
             {
@@ -309,6 +222,13 @@ namespace dag
         }
         case COMMAND_DESERIALISE:
         {
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto filename = args[0].asString();
+            auto serialiseFormat = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dag::NodeEditorLive::SerialiseFormat>();
+
             auto backingStore = dagbase::createBackingStore("FileBackingStore");
             if (!backingStore)
                 return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
@@ -327,26 +247,46 @@ namespace dag
         }
         case COMMAND_ADD_PORT:
         {
-            return nodeEditor()->addPort(nodeId, portName, portDirection, portFlags, portValue.as<dagbase::Value>());
+            if (args.size() != 5)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
 
-            break;
+            auto nodeId = dagbase::NodeID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
+            auto portName = *std::get<dagbase::Value::TYPE_STRING>(args[1].as<dagbase::Value>().value());
+            auto portDirection = std::get<dagbase::EnumValue>(args[2].as<dagbase::Value>().value()).get<dagbase::PortDirection::Direction>();
+            auto portFlags = std::get<dagbase::EnumValue>(args[3].as<dagbase::Value>().value()).get<dagbase::Port::PortFlags>();
+            return nodeEditor()->addPort(nodeId, portName, portDirection, portFlags, args[4].as<dagbase::Value>());
         }
         case COMMAND_DELETE_PORT:
         {
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+
+            auto portId = dagbase::PortID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
             return nodeEditor()->deletePort(portId);
-            break;
         }
         case COMMAND_SET_PORT_VALUE:
         {
-            return nodeEditor()->setPortValue(portId, portValue.as<dagbase::Value>());
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto portId = dagbase::PortID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
 
-            break;
+            return nodeEditor()->setPortValue(portId, args[1].as<dagbase::Value>());
         }
         case COMMAND_SET_NODE_ACTIVE:
         {
+            if (args.size() != 2)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto nodeId = dagbase::NodeID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
+            auto active = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dagbase::Node::Active>();
             return nodeEditor()->setNodeActive(nodeId, active);
-
-            break;
         }
         case COMMAND_EVALUATE_GRAPH:
         {
@@ -360,15 +300,23 @@ namespace dag
         }
         case COMMAND_LOAD_SCRIPTS:
         {
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto filename = args[0].asString();
             return nodeEditor()->loadScripts(filename);
 
             break;
         }
         case COMMAND_ATTACH_SCRIPT:
         {
+            if (args.size() != 1)
+            {
+                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
+            }
+            auto funcName = args[0].asString();
             return nodeEditor()->attachScript(funcName);
-
-            break;
         }
         default:
             return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};// << "Got into an unhandled command " << commandToString(_cmd);

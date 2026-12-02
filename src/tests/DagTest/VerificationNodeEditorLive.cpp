@@ -18,10 +18,6 @@ VerificationNodeEditorLive::VerificationNodeEditorLive(NodeEditorCommand *decora
 
 void VerificationNodeEditorLive::configure(dagbase::ConfigurationElement &config)
 {
-    NodeEditorCommand::configure(config);
-    if (decoratee())
-        decoratee()->configure(config);
-
     dagbase::ConfigurationElement::readConfig(config, "description", &description);
     dagbase::ConfigurationElement::readConfigVector(config, "existing", &existing);
     dagbase::ConfigurationElement::readConfigVector(config, "assertions", &assertions);
@@ -168,6 +164,14 @@ void VerificationNodeEditorLive::verify()
                 restored->setNodeLibrary(&nodeLib);
                 restored->readFlat(*istr, nodeLib, lua);
                 break;
+            }
+            case COMMAND_RECORD:
+            {
+                break;
+            }
+            case COMMAND_PLAYBACK:
+            {
+                 break;
             }
             default:
                 FAIL() << "Cannot deserialise unknown format";

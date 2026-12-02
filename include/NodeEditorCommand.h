@@ -43,7 +43,9 @@ namespace dag
             COMMAND_SET_NODE_ACTIVE,
             COMMAND_EVALUATE_GRAPH,
             COMMAND_LOAD_SCRIPTS,
-            COMMAND_ATTACH_SCRIPT
+            COMMAND_ATTACH_SCRIPT,
+            COMMAND_RECORD,
+            COMMAND_PLAYBACK
         };
 
     public:
@@ -52,14 +54,16 @@ namespace dag
         void setNodeEditor(dag::NodeEditorLive* nodeEditor)
         {
             _nodeEditor = nodeEditor;
+            if (_decoratee)
+            {
+                _decoratee->setNodeEditor(_nodeEditor);
+            }
         }
 
         NodeEditorLive* nodeEditor()
         {
             return _nodeEditor;
         }
-
-        void configure(dagbase::ConfigurationElement& config) override;
 
         void reset() override;
 
@@ -100,6 +104,8 @@ namespace dag
                 ENUM_NAME(COMMAND_EVALUATE_GRAPH)
                 ENUM_NAME(COMMAND_LOAD_SCRIPTS)
                 ENUM_NAME(COMMAND_ATTACH_SCRIPT)
+                ENUM_NAME(COMMAND_RECORD)
+                ENUM_NAME(COMMAND_PLAYBACK)
             }
 
             return "<error>";
@@ -134,52 +140,12 @@ namespace dag
             TEST_ENUM(COMMAND_EVALUATE_GRAPH, str)
             TEST_ENUM(COMMAND_LOAD_SCRIPTS, str)
             TEST_ENUM(COMMAND_ATTACH_SCRIPT, str)
+            TEST_ENUM(COMMAND_RECORD, str)
+            TEST_ENUM(COMMAND_PLAYBACK, str)
 
             return COMMAND_UNKNOWN;
         }
 
-        void set(std::string_view name, dagbase::Variant value)
-        {
-            if (_decoratee)
-                _decoratee->set(name, value);
-
-            if (name == "nodeClass")
-            {
-                nodeClass = value.asString();
-            }
-            else if (name == "nodeName")
-            {
-                nodeName = value.asString();
-            }
-            else if (name == "fromPort")
-            {
-                fromPort = value.asInteger();
-            }
-            else if (name == "toPort")
-            {
-                toPort = value.asInteger();
-            }
-            else if (name == "signalPath")
-            {
-                signalPath = value.asInteger();
-            }
-            else if (name == "node")
-            {
-                nodeId = value.asInteger();
-            }
-            else if (name == "otherNode")
-            {
-                otherNodeId = value.asInteger();
-            }
-            else if (name == "selectionMode")
-            {
-                selectionMode = static_cast<dag::NodeEditorInterface::SelectionMode>(value.asUint32());
-            }
-            else if (name == "filename")
-            {
-                filename = value.asString();
-            }
-        }
 
         NodeEditorCommand* clone() const override
         {
@@ -195,34 +161,11 @@ namespace dag
         {
             return _decoratee;
         }
+    public:
+        Command cmd{COMMAND_UNKNOWN};
+
     private:
         NodeEditorLive* _nodeEditor{nullptr};
         NodeEditorCommand* _decoratee{nullptr};
-    public:
-        Command cmd{ COMMAND_UNKNOWN };
-        using NodeIDArray = std::vector<dagbase::NodeID>;
-        NodeIDArray selection;
-        std::string nodeClass;
-        std::string nodeName;
-        dagbase::PortID fromPort{ dagbase::PortID::INVALID_ID };
-        dagbase::PortID toPort{ dagbase::PortID::INVALID_ID };
-        dagbase::SignalPathID signalPath{ dagbase::SignalPathID::INVALID_ID };
-        dagbase::NodeID nodeId;
-        dagbase::NodeID otherNodeId;
-        dag::NodeEditorInterface::SelectionMode selectionMode{ dag::NodeEditorInterface::SELECTION_UNKNOWN };
-        dag::NodeEditorLive::GraphChildPath graphChildPath;
-        std::string filename;
-        std::vector<std::pair<dagbase::NodeID, dagbase::NodeID>> order;
-        std::vector<dagbase::NodeID> cycle;
-        float position[2]{};
-        dagbase::ComparisonFlags cmpFlags{dagbase::CMP_NONE};
-        dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_OBJECT_GRAPH};
-        dagbase::PortID portId{dagbase::PortID::INVALID_ID};
-        std::string portName;
-        dagbase::PortDirection::Direction portDirection{dagbase::PortDirection::DIR_UNKNOWN};
-        dagbase::Port::PortFlags portFlags{dagbase::Port::FLAGS_NONE};
-        dagbase::Variant portValue;
-        dagbase::Node::Active active{dagbase::Node::ACTIVE_ON};
-        std::string funcName;
     };
 }

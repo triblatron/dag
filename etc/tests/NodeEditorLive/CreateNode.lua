@@ -1,0 +1,30 @@
+root=
+{
+	items=
+	{
+        {
+            cmd="COMMAND_CREATE_NODE",
+            nodeClass="Boundary",
+            status=
+            {
+                statusCode="STATUS_OK",
+                nodeID=0,
+            },
+            assertions=
+            {
+                {
+                    path="graph.numNodes",
+                    value=1,
+                    typeIndex="TYPE_UINT",
+                    op="RELOP_EQ",
+                },
+                {
+					path="graph.numPorts",
+					value=0,
+					typeIndex="TYPE_UINT",
+					op="RELOP_EQ",
+                },
+            },
+        }
+    }
+}
