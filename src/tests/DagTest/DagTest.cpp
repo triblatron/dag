@@ -886,6 +886,7 @@ struct NodeEditorLiveScriptItem
             cmdSys.makeItSo(opcode, cmd, {nodeClass, nodeName}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_CONNECT:
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(fromPort), dagbase::Variant(toPort)}, nullptr);
             // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
             // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
             break;
@@ -893,23 +894,35 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig(config, "signalPath", &signalPath);
             // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
             // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(signalPath), dagbase::Variant(fromPort), dagbase::Variant(toPort)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SELECT:
-            // dagbase::ConfigurationElement::readConfig<dag::NodeEditorInterface::SelectionMode>(config, "selectionMode", &dag::NodeEditorInterface::parseSelectionMode, &selectionMode);
-            // if (auto element = config.findElement("selection"); element)
-            // {
-            //     element->eachChild([this](dagbase::ConfigurationElement& child) {
-            //         if (child.value().index() == dagbase::Variant::TYPE_INTEGER)
-            //             selection.emplace_back(child.asInteger());
-            //
-            //         return true;
-            //         });
-            // }
+            {
+                // dagbase::ConfigurationElement::readConfig<dag::NodeEditorInterface::SelectionMode>(config, "selectionMode", &dag::NodeEditorInterface::parseSelectionMode, &selectionMode);
+                // if (auto element = config.findElement("selection"); element)
+                // {
+                //     element->eachChild([this](dagbase::ConfigurationElement& child) {
+                //         if (child.value().index() == dagbase::Variant::TYPE_INTEGER)
+                //             selection.emplace_back(child.asInteger());
+                //
+                //         return true;
+                //         });
+                // }
+                std::pmr::vector<dagbase::Variant> args;
+                dagbase::Value a(std::make_shared<std::vector<dagbase::Value>>());
+                for (auto id : selection)
+                {
+                    a.push_back(id);
+                }
+                args.emplace_back(a);
 
-            break;
+                args.emplace_back(dagbase::Variant(selectionMode));
+                cmdSys.makeItSo(opcode, cmd, args, nullptr);
+                break;
+            }
         case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
             // No parameters.
+            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
             // if (auto element = config.findElement("graphPath"); element)
@@ -922,48 +935,64 @@ struct NodeEditorLiveScriptItem
             //         return true;
             //     });
             // }
+        {
+            std::pmr::vector<dagbase::Variant> args;
+            for (auto id : graphChildPath)
+            {
+                args.emplace_back(id);
+            }
+            cmdSys.makeItSo(opcode, cmd, args, nullptr);
             break;
+        }
         case dag::NodeEditorCommand::COMMAND_DELETE_NODE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_COPY_NODE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_COMPARE_NODES:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig(config, "otherNode", &otherNodeId);
             // dagbase::ConfigurationElement::readConfig<dagbase::ComparisonFlags>(config, "comparisonFlags", &dagbase::parseComparisonFlags, &cmpFlags);
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(cmpFlags)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE:
             // dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
             //
+            cmdSys.makeItSo(opcode, cmd, {nodeClass}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_BROWSE_DOWN:
+            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_BROWSE_UP:
+                cmdSys.makeItSo(opcode, cmd, {}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_POSITION:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig(config, "x", &position[0]);
             // dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId), dagbase::Variant(dagbase::Value(position[0])), dagbase::Variant(dagbase::Value(position[1]))}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SAVE:
+            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_LOAD:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+            cmdSys.makeItSo(opcode, cmd, {filename}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SERIALISE:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
             // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
-
+            cmdSys.makeItSo(opcode, cmd, {filename, dagbase::Variant(serialiseFormat)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_DESERIALISE:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
             // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
-
+            cmdSys.makeItSo(opcode, cmd, {filename, dagbase::Variant(serialiseFormat)}, nullptr);
             break;
-        case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
+            case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
             // if (auto element = config.findElement("order"); element)
             // {
             //     element->eachChild([this](dagbase::ConfigurationElement& child) {
@@ -978,40 +1007,54 @@ struct NodeEditorLiveScriptItem
             //     });
             // }
             // dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
-
-            break;
+            {
+                std::pmr::vector<dagbase::Variant> args;
+                for (auto entry : order)
+                {
+                    args.emplace_back(entry.first);
+                    args.emplace_back(entry.second);
+                }
+                args.emplace_back(std::int64_t{-1});
+                args.emplace_back(std::int64_t{-1});
+                for (auto id : cycle)
+                {
+                    args.emplace_back(id);
+                }
+                cmdSys.makeItSo(opcode, cmd, args, nullptr);
+                break;
+            }
         case dag::NodeEditorCommand::COMMAND_ADD_PORT:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig(config, "name", &portName);
             // dagbase::ConfigurationElement::readConfig<dagbase::PortDirection::Direction>(config, "direction", &dagbase::PortDirection::parseFromString, &portDirection);
             // dagbase::ConfigurationElement::readConfig<dagbase::Port::PortFlags>(config, "portFlags", &dagbase::Port::parsePortFlags, &portFlags);
             // dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId), portName, dagbase::Variant(portDirection), dagbase::Variant(portFlags), portValue }, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_DELETE_PORT:
             // dagbase::ConfigurationElement::readConfig(config, "port", &portId);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(portId)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE:
             // dagbase::ConfigurationElement::readConfig(config, "port", &portId);
             // dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(portId), portValue}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig<dagbase::Node::Active>(config, "commented", &dagbase::Node::parseActive, &active);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId), dagbase::Variant(active)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH:
-
+            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-
+            cmdSys.makeItSo(opcode, cmd, {filename}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT:
             // dagbase::ConfigurationElement::readConfig(config, "funcName", &funcName);
-
+            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(funcName)}, nullptr);
             break;
         default:
             break;
@@ -1115,7 +1158,34 @@ public:
 
     void registerCommands()
     {
+        registerCommand(dag::NodeEditorCommand::COMMAND_NOP);
         registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_NODE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_CONNECT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_DISCONNECT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SELECT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_CHILD);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH);
+        registerCommand(dag::NodeEditorCommand::COMMAND_DELETE_NODE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_COPY_NODE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_COMPARE_NODES);
+        registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_BROWSE_DOWN);
+        registerCommand(dag::NodeEditorCommand::COMMAND_BROWSE_UP);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SET_POSITION);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SAVE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_LOAD);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SERIALISE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_DESERIALISE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_TOPO_SORT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_ADD_PORT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_DELETE_PORT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE);
+        registerCommand(dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH);
+        registerCommand(dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS);
+        registerCommand(dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT);
+        registerCommand(dag::NodeEditorCommand::COMMAND_RECORD);
+        registerCommand(dag::NodeEditorCommand::COMMAND_PLAYBACK);
     }
 
     void setUp()

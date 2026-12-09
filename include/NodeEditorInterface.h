@@ -8,10 +8,11 @@
 
 #include "core/Status.h"
 
+#include "SelectionInterface.h"
+
 #include <vector>
 #include <string>
-
-#include "SelectionInterface.h"
+#include <cstdint>
 
 namespace dagbase
 {
@@ -25,7 +26,7 @@ namespace dag
     class DAG_API NodeEditorInterface
     {
     public:
-        enum SelectionMode
+        enum SelectionMode : std::uint32_t
         {
             SELECTION_UNKNOWN,
             //! Replace the current selection

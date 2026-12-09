@@ -84,7 +84,7 @@ namespace dag
                     a.emplace(node);
                 }
             }
-            auto selectionMode = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dag::NodeEditorLive::SelectionMode>();
+            auto selectionMode = static_cast<dag::NodeEditorLive::SelectionMode>(args[1].asUint32());
 
             return nodeEditor()->select(selectionMode, a);
         }
@@ -129,7 +129,7 @@ namespace dag
                 return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
             }
 
-            auto cmpFlags = std::get<dagbase::EnumValue>(args[0].as<dagbase::Value>().value()).get<dagbase::ComparisonFlags>();
+            auto cmpFlags = static_cast<dagbase::ComparisonFlags>(args[0].asUint32());//std::get<dagbase::EnumValue>(args[0].as<dagbase::Value>().value()).get<dagbase::ComparisonFlags>();
             return nodeEditor()->compareNodes(cmpFlags);
         }
         case COMMAND_CREATE_TEMPLATE:
@@ -139,7 +139,7 @@ namespace dag
                 return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
             }
 
-            auto nodeClass = *std::get<dagbase::Value::TYPE_STRING>(args[0].as<dagbase::Value>().value());
+            auto nodeClass = args[0].asString();//std::get<dagbase::Value::TYPE_STRING>(args[0].as<dagbase::Value>().value());
             return nodeEditor()->createTemplate(nodeClass);
 
             break;
