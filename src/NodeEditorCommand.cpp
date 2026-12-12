@@ -76,21 +76,15 @@ namespace dag
         }
         case COMMAND_SELECT:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
             dag::SelectionInterface::Cont a;
-            auto selection = std::get<dagbase::Value::TYPE_VECTOR>(args[0].as<dagbase::Value>().value());
-            for (auto id : *selection)
+
+            for (auto id : selection)
             {
-                if (auto node = nodeEditor()->activeGraph()->node(dagbase::NodeID(std::get<dagbase::Value::TYPE_UINT32>(id.value()))); node)
+                if (auto node = nodeEditor()->activeGraph()->node(id); node)
                 {
                     a.emplace(node);
                 }
             }
-            auto selectionMode = static_cast<dag::NodeEditorLive::SelectionMode>(args[1].asUint32());
 
             return nodeEditor()->select(selectionMode, a);
         }
@@ -356,7 +350,7 @@ namespace dag
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CONNECT, cmd, {}, nullptr);
         }
 
-        return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
     }
 
     dagbase::Status disconnect(dagbase::CommandSystem &cmdSys, dagbase::SignalPathID signalPath,
@@ -371,6 +365,19 @@ namespace dag
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DISCONNECT, cmd, {}, nullptr);
         }
 
-        return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status select(dagbase::CommandSystem &cmdSys, dag::NodeEditorInterface::SelectionMode mode,
+        const dag::NodeIDArray &selection)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SELECT)); cmd)
+        {
+            cmd->selectionMode = mode;
+            cmd->selection = selection;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SELECT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
     }
 }

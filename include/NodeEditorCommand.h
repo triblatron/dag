@@ -199,8 +199,10 @@ namespace dag
         NodeEditorLive* _nodeEditor{nullptr};
         NodeEditorCommand* _decoratee{nullptr};
     };
+    using NodeIDArray = std::vector<dagbase::NodeID>;
 
     dagbase::Status DAG_API createNode(dagbase::CommandSystem& cmdSys, const std::string& nodeClass, const std::string& nodeName);
     dagbase::Status DAG_API connect(dagbase::CommandSystem& cmdSys, dagbase::PortID fromPort, dagbase::PortID toPort);
     dagbase::Status DAG_API disconnect(dagbase::CommandSystem& cmdSys, dagbase::SignalPathID signalPath, dagbase::PortID fromPort, dagbase::PortID toPort);
+    dagbase::Status DAG_API select(dagbase::CommandSystem& cmdSys, dag::NodeEditorInterface::SelectionMode mode, const dag::NodeIDArray & selection);
 }

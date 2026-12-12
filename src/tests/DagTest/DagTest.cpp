@@ -908,6 +908,7 @@ struct NodeEditorLiveScriptItem
                 //         return true;
                 //         });
                 // }
+
                 std::pmr::vector<dagbase::Variant> args;
                 dagbase::Value a(std::make_shared<std::vector<dagbase::Value>>());
                 for (auto id : selection)
@@ -917,7 +918,7 @@ struct NodeEditorLiveScriptItem
                 args.emplace_back(a);
 
                 args.emplace_back(dagbase::Variant(selectionMode));
-                cmdSys.makeItSo(opcode, cmd, args, nullptr);
+                dag::select(cmdSys, selectionMode, selection);
                 break;
             }
         case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
@@ -1110,8 +1111,7 @@ struct NodeEditorLiveScriptItem
 
 public:
     dag::NodeEditorCommand::Command opcode{ dag::NodeEditorCommand::COMMAND_UNKNOWN };
-    using NodeIDArray = std::vector<dagbase::NodeID>;
-    NodeIDArray selection;
+    dag::NodeIDArray selection;
     std::string nodeClass;
     std::string nodeName;
     dagbase::PortID fromPort{ dagbase::PortID::INVALID_ID };
