@@ -9,10 +9,12 @@
 #include <memory_resource>
 
 #include "MemoryNodeLibrary.h"
+#include "core/CommandSystem.h"
 #include "io/StreamFactory.h"
 #include "io/BackingStore.h"
 #include "io/OutputStream.h"
 #include "io/InputStream.h"
+#include "core/Verification.h"
 
 namespace dag
 {
@@ -25,6 +27,14 @@ namespace dag
 
     void NodeEditorCommand::reset()
     {
+    }
+
+    void NodeEditorCommand::configure(dagbase::ConfigurationElement &config)
+    {
+        if (verification())
+        {
+            verification()->configure(config);
+        }
     }
 
     dagbase::Status NodeEditorCommand::undo()
@@ -46,11 +56,7 @@ namespace dag
             return dagbase::Status{dagbase::Status::STATUS_OK};
         case COMMAND_CREATE_NODE:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            return nodeEditor()->createNode(args[0].asString(), args[1].asString());
+            return nodeEditor()->createNode(nodeClass, nodeName);
         }
         case COMMAND_CONNECT:
         {
@@ -324,5 +330,17 @@ namespace dag
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status createNode(dagbase::CommandSystem &cmdSys, const std::string &nodeClass,
+        const std::string &nodeName)
+    {
+        auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CREATE_NODE));
+        if (cmd)
+        {
+            cmd->nodeClass = nodeClass;
+            cmd->nodeName = nodeName;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_NODE, cmd, {}, nullptr);
+        }
     }
 }

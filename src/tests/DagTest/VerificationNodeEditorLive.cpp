@@ -9,9 +9,9 @@
 #include "MemoryNodeLibrary.h"
 #include "test/TestUtils.h"
 
-VerificationNodeEditorLive::VerificationNodeEditorLive(NodeEditorCommand *decoratee)
+VerificationNodeEditorLive::VerificationNodeEditorLive(dag::NodeEditorCommand *decoratee)
     :
-    NodeEditorCommand(decoratee)
+_cmd(decoratee)
 {
     // Do nothing.
 }
@@ -22,25 +22,10 @@ void VerificationNodeEditorLive::configure(dagbase::ConfigurationElement &config
     dagbase::ConfigurationElement::readConfigVector(config, "existing", &existing);
     dagbase::ConfigurationElement::readConfigVector(config, "assertions", &assertions);
     dagbase::ConfigurationElement::readConfig(config, "status", &status);
-
-    switch (cmd)
-    {
-    case COMMAND_NOP:
-        // No parameters.
-        break;
-    case COMMAND_UNKNOWN:
-        FAIL() << "Creating unknown command";
-        break;
-    default:
-        break;
-    }
 }
 
-dagbase::Status VerificationNodeEditorLive::makeItSo(const std::pmr::vector<dagbase::Variant> &args,
-    std::pmr::vector<dagbase::Variant> *results)
+dagbase::Status VerificationNodeEditorLive::makeItSo(const std::string& msg)
 {
-    actualStatus = decoratee()->makeItSo(args, results);
-
     verify();
 
     for (const auto& a : existing)
@@ -49,7 +34,7 @@ dagbase::Status VerificationNodeEditorLive::makeItSo(const std::pmr::vector<dagb
     }
     for (const auto& a : assertions)
     {
-        a.makeItSo(*nodeEditor(), _caseName + ':' + commandToString(cmd));
+        a.makeItSo(*nodeEditor(), _caseName + ':' + msg);
     }
 
     return actualStatus;
@@ -57,64 +42,64 @@ dagbase::Status VerificationNodeEditorLive::makeItSo(const std::pmr::vector<dagb
 
 void VerificationNodeEditorLive::verify()
 {
-    switch (cmd)
+    switch (_cmd->cmd)
     {
-    case COMMAND_NOP:
+    case dag::NodeEditorCommand::COMMAND_NOP:
         actualStatus = status;
         break;
-    case COMMAND_CREATE_NODE:
+    case dag::NodeEditorCommand::COMMAND_CREATE_NODE:
     {
         break;
     }
-    case COMMAND_CONNECT:
+    case dag::NodeEditorCommand::COMMAND_CONNECT:
     {
         break;
     }
-    case COMMAND_DISCONNECT:
+    case dag::NodeEditorCommand::COMMAND_DISCONNECT:
     {
         break;
     }
-    case COMMAND_SELECT:
+    case dag::NodeEditorCommand::COMMAND_SELECT:
     {
         break;
     }
-    case COMMAND_CREATE_CHILD:
+    case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
     {
         break;
     }
-    case COMMAND_SET_ACTIVE_GRAPH:
+    case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
 
         break;
-    case COMMAND_DELETE_NODE:
+    case dag::NodeEditorCommand::COMMAND_DELETE_NODE:
 
         break;
-    case COMMAND_COPY_NODE:
-    {
-
-        break;
-    }
-    case COMMAND_COMPARE_NODES:
+    case dag::NodeEditorCommand::COMMAND_COPY_NODE:
     {
 
         break;
     }
-    case COMMAND_CREATE_TEMPLATE:
+    case dag::NodeEditorCommand::COMMAND_COMPARE_NODES:
+    {
+
+        break;
+    }
+    case dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE:
     {
         break;
     }
-    case COMMAND_BROWSE_DOWN:
+    case dag::NodeEditorCommand::COMMAND_BROWSE_DOWN:
     {
         break;
     }
-    case COMMAND_BROWSE_UP:
+    case dag::NodeEditorCommand::COMMAND_BROWSE_UP:
     {
         break;
     }
-    case COMMAND_SET_POSITION:
+    case dag::NodeEditorCommand::COMMAND_SET_POSITION:
     {
         break;
     }
-    case COMMAND_SAVE:
+    case dag::NodeEditorCommand::COMMAND_SAVE:
     {
         dagbase::DebugPrinter printer;
         std::ostringstream sstr;
@@ -129,11 +114,11 @@ void VerificationNodeEditorLive::verify()
         ASSERT_TRUE(nodeEditor()->activeGraph()->equals(*restored, static_cast<dagbase::ComparisonFlags>(dagbase::CMP_IDENT_BIT|dagbase::CMP_NAME_BIT|dagbase::CMP_CONNECTIONS_BIT))) << _caseName;
         break;
     }
-    case COMMAND_LOAD:
+    case dag::NodeEditorCommand::COMMAND_LOAD:
     {
         break;
     }
-    case COMMAND_SERIALISE:
+    case dag::NodeEditorCommand::COMMAND_SERIALISE:
     {
         auto backingStore = dagbase::createBackingStore("FileBackingStore");
         ASSERT_NE(nullptr, backingStore);
@@ -165,11 +150,11 @@ void VerificationNodeEditorLive::verify()
                 restored->readFlat(*istr, nodeLib, lua);
                 break;
             }
-            case COMMAND_RECORD:
+            case dag::NodeEditorCommand::COMMAND_RECORD:
             {
                 break;
             }
-            case COMMAND_PLAYBACK:
+            case dag::NodeEditorCommand::COMMAND_PLAYBACK:
             {
                  break;
             }
@@ -184,11 +169,11 @@ void VerificationNodeEditorLive::verify()
         delete backingStore;
         break;
     }
-    case COMMAND_DESERIALISE:
+    case dag::NodeEditorCommand::COMMAND_DESERIALISE:
     {
         break;
     }
-    case COMMAND_TOPO_SORT:
+    case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
     {
         dagbase::NodeArray actualOrder;
         dagbase::NodeArray actualCycle;
@@ -218,46 +203,46 @@ void VerificationNodeEditorLive::verify()
         }
         break;
     }
-    case COMMAND_ADD_PORT:
+    case dag::NodeEditorCommand::COMMAND_ADD_PORT:
     {
         break;
     }
-    case COMMAND_DELETE_PORT:
+    case dag::NodeEditorCommand::COMMAND_DELETE_PORT:
     {
         break;
     }
-    case COMMAND_SET_PORT_VALUE:
+    case dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE:
     {
         break;
     }
-    case COMMAND_SET_NODE_ACTIVE:
+    case dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE:
     {
         break;
     }
-    case COMMAND_EVALUATE_GRAPH:
+    case dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH:
     {
         break;
     }
-    case COMMAND_LOAD_SCRIPTS:
+    case dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS:
     {
         break;
     }
-    case COMMAND_ATTACH_SCRIPT:
+    case dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT:
     {
         break;
     }
     default:
-        FAIL() << "Got into an unhandled command " << commandToString(cmd);
+        FAIL() << "Got into an unhandled command " << dag::NodeEditorCommand::commandToString(_cmd->cmd);
         break;
     }
     
-    ASSERT_EQ(status.status, actualStatus.status)  << _caseName << ':' << commandToString(cmd) << ":Expected a status of " << dagbase::Status::statusCodeToString(status.status) << ", got " << dagbase::Status::statusCodeToString(actualStatus.status);
-    ASSERT_EQ(status.resultType, actualStatus.resultType) << _caseName << ':' << commandToString(cmd) << ":Expected a resultType of " << dagbase::Status::resultTypeToString(status.resultType) << ", got " << dagbase::Status::resultTypeToString(actualStatus.resultType);
-    ASSERT_EQ(status.result, actualStatus.result) << _caseName << ':' << commandToString(cmd);
+    ASSERT_EQ(status.status, actualStatus.status)  << _caseName << ':' << dag::NodeEditorCommand::commandToString(_cmd->cmd) << ":Expected a status of " << dagbase::Status::statusCodeToString(status.status) << ", got " << dagbase::Status::statusCodeToString(actualStatus.status);
+    ASSERT_EQ(status.resultType, actualStatus.resultType) << _caseName << ':' << dag::NodeEditorCommand::commandToString(_cmd->cmd) << ":Expected a resultType of " << dagbase::Status::resultTypeToString(status.resultType) << ", got " << dagbase::Status::resultTypeToString(actualStatus.resultType);
+    ASSERT_EQ(status.result, actualStatus.result) << _caseName << ':' << dag::NodeEditorCommand::commandToString(_cmd->cmd);
 
     for (auto a : assertions)
     {
-        a.makeItSo(*nodeEditor(), NodeEditorCommand::commandToString(cmd));
+        a.makeItSo(*nodeEditor(), dag::NodeEditorCommand::commandToString(_cmd->cmd));
     }
     for (auto e : existing)
     {

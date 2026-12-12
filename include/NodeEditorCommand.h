@@ -10,6 +10,11 @@
 #include "util/enums.h"
 #include "NodeEditorLive.h"
 
+namespace dagbase
+{
+    class CommandSystem;
+}
+
 namespace dag
 {
     class DAG_API NodeEditorCommand : public dagbase::Command
@@ -66,6 +71,8 @@ namespace dag
         }
 
         void reset() override;
+
+        void configure(dagbase::ConfigurationElement& config) override;
 
         dagbase::Status undo() override;
 
@@ -163,9 +170,35 @@ namespace dag
         }
     public:
         Command cmd{COMMAND_UNKNOWN};
+        using NodeIDArray = std::vector<dagbase::NodeID>;
+        NodeIDArray selection;
+        std::string nodeClass;
+        std::string nodeName;
+        dagbase::PortID fromPort{ dagbase::PortID::INVALID_ID };
+        dagbase::PortID toPort{ dagbase::PortID::INVALID_ID };
+        dagbase::SignalPathID signalPath{ dagbase::SignalPathID::INVALID_ID };
+        dagbase::NodeID nodeId;
+        dagbase::NodeID otherNodeId;
+        dag::NodeEditorInterface::SelectionMode selectionMode{ dag::NodeEditorInterface::SELECTION_UNKNOWN };
+        dag::NodeEditorLive::GraphChildPath graphChildPath;
+        std::string filename;
+        std::vector<std::pair<dagbase::NodeID, dagbase::NodeID>> order;
+        std::vector<dagbase::NodeID> cycle;
+        float position[2]{};
+        dagbase::ComparisonFlags cmpFlags{dagbase::CMP_NONE};
+        dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_OBJECT_GRAPH};
+        dagbase::PortID portId{dagbase::PortID::INVALID_ID};
+        std::string portName;
+        dagbase::PortDirection::Direction portDirection{dagbase::PortDirection::DIR_UNKNOWN};
+        dagbase::Port::PortFlags portFlags{dagbase::Port::FLAGS_NONE};
+        dagbase::Variant portValue;
+        dagbase::Node::Active active{dagbase::Node::ACTIVE_ON};
+        std::string funcName;
 
     private:
         NodeEditorLive* _nodeEditor{nullptr};
         NodeEditorCommand* _decoratee{nullptr};
     };
+
+    dagbase::Status DAG_API createNode(dagbase::CommandSystem& cmdSys, const std::string& nodeClass, const std::string& nodeName);
 }

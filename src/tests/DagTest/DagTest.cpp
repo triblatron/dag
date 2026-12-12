@@ -873,7 +873,7 @@ struct NodeEditorLiveScriptItem
 
     void makeItSo(dag::NodeEditorLive& sut, dagbase::CommandSystem& cmdSys, std::ostringstream* recordStr, std::istringstream** playbackStr, const std::string &caseName)
     {
-        cmd = dynamic_cast<VerificationNodeEditorLive *>(cmdSys.instantiateCommand(opcode));
+        cmd = dynamic_cast<dag::NodeEditorCommand *>(cmdSys.instantiateCommand(opcode));
         if (cmd)
             cmd->configure(*_config);
         std::pmr::vector<dagbase::Variant> results;
@@ -883,7 +883,7 @@ struct NodeEditorLiveScriptItem
             // No parameters.
             break;
         case dag::NodeEditorCommand::COMMAND_CREATE_NODE:
-            cmdSys.makeItSo(opcode, cmd, {nodeClass, nodeName}, nullptr);
+            dag::createNode(cmdSys, nodeClass, nodeName);
             break;
         case dag::NodeEditorCommand::COMMAND_CONNECT:
             cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(fromPort), dagbase::Variant(toPort)}, nullptr);
@@ -1064,7 +1064,7 @@ struct NodeEditorLiveScriptItem
         done = true;
     }
 
-    VerificationNodeEditorLive* cmd{ nullptr };
+    dag::NodeEditorCommand* cmd{ nullptr };
 
     bool done{ false };
 
@@ -1203,11 +1203,12 @@ public:
     void registerCommand(dag::NodeEditorCommand::Command cmd)
     {
         auto command = new dag::NodeEditorCommand(nullptr);
+        command->setNodeEditor(_sut);
         command->cmd = cmd;
         auto verification = new VerificationNodeEditorLive(command);
+        command->setVerification(verification);
         verification->setNodeEditor(_sut);
-        verification->cmd = cmd;
-        _cmdSys.registerCommand(cmd, verification);
+        _cmdSys.registerCommand(cmd, command);
     }
 
     void makeItSo();
@@ -1239,7 +1240,7 @@ void NodeEditorLiveScript::makeItSo()
 
             for (const auto& assertion : currentCase.assertions)
             {
-                _items[assertion.commandIndex].cmd->assertions[assertion.assertionIndex].setValue(assertion.value);
+                _items[assertion.commandIndex].cmd->verification()->setVerificationValue(assertion.assertionIndex, assertion.value);//
             }
 
             for (auto& item : _items)

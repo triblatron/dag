@@ -10,6 +10,7 @@
 #include "core/Port.h"
 #include "core/SignalPath.h"
 #include "core/GraphNode.h"
+#include "core/Verification.h"
 #include "NodeEditorLive.h"
 #include "test/TestUtils.h"
 
@@ -209,29 +210,41 @@ struct ExistingNodeEditorLive
 
 using NodeEditorLiveAssertion = Assertion<dag::NodeEditorLive>;
 
-class VerificationNodeEditorLive : public dag::NodeEditorCommand
+class VerificationNodeEditorLive : public dagbase::Verification
 {
 public:
-    VerificationNodeEditorLive(NodeEditorCommand* decoratee);
+    VerificationNodeEditorLive(dag::NodeEditorCommand* decoratee);
 
     void setCaseName(const std::string& name)
     {
         _caseName = name;
     }
 
-    void configure(dagbase::ConfigurationElement& config);
-
-    VerificationNodeEditorLive* clone() const override
+    void setNodeEditor(dag::NodeEditorLive* nodeEditor)
     {
-        return new VerificationNodeEditorLive(*this);
+        _nodeEditor = nodeEditor;
     }
 
-    dagbase::Status makeItSo(const std::pmr::vector<dagbase::Variant>& args, std::pmr::vector<dagbase::Variant>* results) override;
+    dag::NodeEditorLive* nodeEditor()
+    {
+        return _nodeEditor;
+    }
+
+    void setVerificationValue(std::uint32_t assertionIndex, dagbase::Variant value) override
+    {
+        assertions[assertionIndex].setValue(value);
+    }
+
+    void configure(dagbase::ConfigurationElement& config) override;
+
+    dagbase::Status makeItSo(const std::string& msg) override;
 
     void verify();
 private:
     std::string _caseName;
     std::string _str;
+    dag::NodeEditorCommand* _cmd{nullptr};
+    dag::NodeEditorLive* _nodeEditor{nullptr};
 public:
     dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_UNKNOWN};
     std::string filename;
