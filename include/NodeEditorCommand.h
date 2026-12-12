@@ -201,4 +201,6 @@ namespace dag
     };
 
     dagbase::Status DAG_API createNode(dagbase::CommandSystem& cmdSys, const std::string& nodeClass, const std::string& nodeName);
+    dagbase::Status DAG_API connect(dagbase::CommandSystem& cmdSys, dagbase::PortID fromPort, dagbase::PortID toPort);
+    dagbase::Status DAG_API disconnect(dagbase::CommandSystem& cmdSys, dagbase::SignalPathID signalPath, dagbase::PortID fromPort, dagbase::PortID toPort);
 }

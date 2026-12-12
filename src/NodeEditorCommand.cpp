@@ -342,5 +342,35 @@ namespace dag
             cmd->nodeName = nodeName;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_NODE, cmd, {}, nullptr);
         }
+
+        return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
+    }
+
+    dagbase::Status connect(dagbase::CommandSystem& cmdSys, dagbase::PortID fromPort, dagbase::PortID toPort)
+    {
+        auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CONNECT));
+        if (cmd)
+        {
+            cmd->fromPort = fromPort;
+            cmd->toPort = toPort;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CONNECT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
+    }
+
+    dagbase::Status disconnect(dagbase::CommandSystem &cmdSys, dagbase::SignalPathID signalPath,
+        dagbase::PortID fromPort, dagbase::PortID toPort)
+    {
+        auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DISCONNECT));
+        if (cmd)
+        {
+            cmd->signalPath = signalPath;
+            cmd->fromPort = fromPort;
+            cmd->toPort = toPort;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DISCONNECT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 }

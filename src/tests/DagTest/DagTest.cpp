@@ -886,7 +886,7 @@ struct NodeEditorLiveScriptItem
             dag::createNode(cmdSys, nodeClass, nodeName);
             break;
         case dag::NodeEditorCommand::COMMAND_CONNECT:
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(fromPort), dagbase::Variant(toPort)}, nullptr);
+            dag::connect(cmdSys, fromPort, toPort);
             // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
             // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
             break;
@@ -894,7 +894,7 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig(config, "signalPath", &signalPath);
             // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
             // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(signalPath), dagbase::Variant(fromPort), dagbase::Variant(toPort)}, nullptr);
+            dag::disconnect(cmdSys, signalPath, fromPort, toPort);
             break;
         case dag::NodeEditorCommand::COMMAND_SELECT:
             {
