@@ -84,6 +84,7 @@ void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dag
         break;
     }
     case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
+        actualStatus = status;
 
         break;
     case dag::NodeEditorCommand::COMMAND_DELETE_NODE:

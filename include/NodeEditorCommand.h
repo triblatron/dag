@@ -228,5 +228,6 @@ namespace dag
     dagbase::Status DAG_API setNodePosition(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, float position[2]);
     dagbase::Status DAG_API save(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API load(dagbase::CommandSystem& cmdSys, const std::string& filename);
+    dagbase::Status DAG_API setActiveGraph(dagbase::CommandSystem& cmdSys, const dag::NodeEditorLive::GraphChildPath& path);
 
 }

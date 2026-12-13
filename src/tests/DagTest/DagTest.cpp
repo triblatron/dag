@@ -766,6 +766,7 @@ struct NodeEditorLiveScriptItem
             // No parameters.
             break;
         case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
+
             if (auto element = config.findElement("graphPath"); element)
             {
                 element->eachChild([this](dagbase::ConfigurationElement& child) {
@@ -926,12 +927,8 @@ struct NodeEditorLiveScriptItem
             //     });
             // }
         {
-            std::pmr::vector<dagbase::Variant> args;
-            for (auto id : graphChildPath)
-            {
-                args.emplace_back(id);
-            }
-            cmdSys.makeItSo(opcode, cmd, args, nullptr);
+            dag::setActiveGraph(cmdSys, graphChildPath);
+
             break;
         }
         case dag::NodeEditorCommand::COMMAND_DELETE_NODE:

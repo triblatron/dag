@@ -86,17 +86,6 @@ namespace dag
         }
         case COMMAND_SET_ACTIVE_GRAPH:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            std::vector<std::uint32_t> graphChildPath;
-            auto a = std::get<dagbase::Value::TYPE_VECTOR>(args[0].as<dagbase::Value>().value());
-            graphChildPath.reserve(graphChildPath.size());
-            for (auto id : *a)
-            {
-                graphChildPath.emplace_back(std::get<dagbase::Value::TYPE_UINT32>(id.value()));
-            }
             return nodeEditor()->setActiveGraph(graphChildPath);
         }
         case COMMAND_DELETE_NODE:
@@ -501,6 +490,17 @@ namespace dag
         {
             cmd->filename = filename;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status setActiveGraph(dagbase::CommandSystem &cmdSys, const dag::NodeEditorLive::GraphChildPath& path)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH)); cmd)
+        {
+            cmd->graphChildPath = path;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
