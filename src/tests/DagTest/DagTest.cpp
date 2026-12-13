@@ -1031,7 +1031,7 @@ struct NodeEditorLiveScriptItem
             break;
         case dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            cmdSys.makeItSo(opcode, cmd, {filename}, nullptr);
+            dag::loadScripts(cmdSys, filename);
             break;
         case dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT:
             // dagbase::ConfigurationElement::readConfig(config, "funcName", &funcName);

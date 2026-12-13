@@ -95,8 +95,6 @@ namespace dag
         case COMMAND_COPY_NODE:
         {
             return nodeEditor()->copyNodes();
-
-            break;
         }
         case COMMAND_COMPARE_NODES:
         {
@@ -105,20 +103,14 @@ namespace dag
         case COMMAND_CREATE_TEMPLATE:
         {
             return nodeEditor()->createTemplate(nodeClass);
-
-            break;
         }
         case COMMAND_BROWSE_DOWN:
         {
             return nodeEditor()->browseDown();
-
-            break;
         }
         case COMMAND_BROWSE_UP:
         {
             return nodeEditor()->browseUp();
-
-            break;
         }
         case COMMAND_SET_POSITION:
         {
@@ -140,7 +132,6 @@ namespace dag
             str = sstr.str();
 
             return actualStatus;
-            break;
         }
         case COMMAND_LOAD:
         {
@@ -206,19 +197,10 @@ namespace dag
             if (actualStatus.status != dagbase::Status::STATUS_OK)
                 return actualStatus;
             return nodeEditor()->evaluate(evalOrder);
-
-            break;
         }
         case COMMAND_LOAD_SCRIPTS:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            auto filename = args[0].asString();
             return nodeEditor()->loadScripts(filename);
-
-            break;
         }
         case COMMAND_ATTACH_SCRIPT:
         {
@@ -226,7 +208,6 @@ namespace dag
         }
         default:
             return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};// << "Got into an unhandled command " << commandToString(_cmd);
-            break;
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -282,6 +263,17 @@ namespace dag
             cmd->selectionMode = mode;
             cmd->selection = selection;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SELECT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status loadScripts(dagbase::CommandSystem &cmdSys, const std::string &filename)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_LOAD_SCRIPTS)); cmd)
+        {
+            cmd->filename = filename;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD_SCRIPTS, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

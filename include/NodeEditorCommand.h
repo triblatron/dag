@@ -208,6 +208,7 @@ namespace dag
     dagbase::Status DAG_API connect(dagbase::CommandSystem& cmdSys, dagbase::PortID fromPort, dagbase::PortID toPort);
     dagbase::Status DAG_API disconnect(dagbase::CommandSystem& cmdSys, dagbase::SignalPathID signalPath, dagbase::PortID fromPort, dagbase::PortID toPort);
     dagbase::Status DAG_API select(dagbase::CommandSystem& cmdSys, dag::NodeEditorInterface::SelectionMode mode, const dag::NodeIDArray & selection);
+    dagbase::Status DAG_API loadScripts(dagbase::CommandSystem& cmdSys, const std::string& filename);
     dagbase::Status DAG_API attachScript(dagbase::CommandSystem& cmdSys, const std::string& funcName);
     dagbase::Status DAG_API serialise(dagbase::CommandSystem& cmdSys, const std::string& filename, dag::NodeEditorLive::SerialiseFormat format);
     dagbase::Status DAG_API deserialise(dagbase::CommandSystem& cmdSys, const std::string& filename, dag::NodeEditorLive::SerialiseFormat format);
