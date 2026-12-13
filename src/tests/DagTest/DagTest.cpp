@@ -914,7 +914,7 @@ struct NodeEditorLiveScriptItem
             }
         case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
             // No parameters.
-            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
+create            actualStatus = dag::createChild(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
             // if (auto element = config.findElement("graphPath"); element)

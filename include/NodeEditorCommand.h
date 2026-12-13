@@ -220,5 +220,6 @@ namespace dag
     dagbase::Status DAG_API addPort(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, const std::string& portName, dagbase::PortDirection::Direction portDirection, dagbase::Port::PortFlags portFlags, const
                                     dagbase::Variant &portValue);
     dagbase::Status DAG_API deletePort(dagbase::CommandSystem& cmdSys, dagbase::PortID portId);
+    dagbase::Status DAG_API createChild(dagbase::CommandSystem& cmdSys);
 
 }
