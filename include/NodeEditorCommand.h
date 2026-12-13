@@ -209,4 +209,8 @@ namespace dag
     dagbase::Status DAG_API attachScript(dagbase::CommandSystem& cmdSys, const std::string& funcName);
     dagbase::Status DAG_API serialise(dagbase::CommandSystem& cmdSys, const std::string& filename, dag::NodeEditorLive::SerialiseFormat format);
     dagbase::Status DAG_API deserialise(dagbase::CommandSystem& cmdSys, const std::string& filename, dag::NodeEditorLive::SerialiseFormat format);
+    dagbase::Status DAG_API createTemplate(dagbase::CommandSystem& cmdSys, const std::string& nodeClass);
+    dagbase::Status DAG_API evaluateGraph(dagbase::CommandSystem& cmdSys);
+    dagbase::Status DAG_API compareNodes(dagbase::CommandSystem& cmdSys, dagbase::ComparisonFlags cmpFlags);
+
 }

@@ -957,12 +957,13 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig(config, "otherNode", &otherNodeId);
             // dagbase::ConfigurationElement::readConfig<dagbase::ComparisonFlags>(config, "comparisonFlags", &dagbase::parseComparisonFlags, &cmpFlags);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(cmpFlags)}, nullptr);
+            dag::compareNodes(cmdSys, cmpFlags);
             break;
         case dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE:
             // dagbase::ConfigurationElement::readConfig(config, "nodeClass", &nodeClass);
             //
-            cmdSys.makeItSo(opcode, cmd, {nodeClass}, nullptr);
+            dag::createTemplate(cmdSys, nodeClass);
+            //cmdSys.makeItSo(opcode, cmd, {nodeClass}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_BROWSE_DOWN:
             cmdSys.makeItSo(opcode, cmd, {}, nullptr);
@@ -1047,7 +1048,7 @@ struct NodeEditorLiveScriptItem
             cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId), dagbase::Variant(active)}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH:
-            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
+            dag::evaluateGraph(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);

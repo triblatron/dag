@@ -124,22 +124,10 @@ namespace dag
         }
         case COMMAND_COMPARE_NODES:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
-            auto cmpFlags = static_cast<dagbase::ComparisonFlags>(args[0].asUint32());//std::get<dagbase::EnumValue>(args[0].as<dagbase::Value>().value()).get<dagbase::ComparisonFlags>();
             return nodeEditor()->compareNodes(cmpFlags);
         }
         case COMMAND_CREATE_TEMPLATE:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
-            auto nodeClass = args[0].asString();//std::get<dagbase::Value::TYPE_STRING>(args[0].as<dagbase::Value>().value());
             return nodeEditor()->createTemplate(nodeClass);
 
             break;
@@ -397,6 +385,37 @@ namespace dag
             cmd->filename = filename;
             cmd->serialiseFormat = format;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DESERIALISE, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status createTemplate(dagbase::CommandSystem &cmdSys, const std::string &nodeClass)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CREATE_TEMPLATE)); cmd)
+        {
+            cmd->nodeClass = nodeClass;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_TEMPLATE, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status evaluateGraph(dagbase::CommandSystem &cmdSys)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_EVALUATE_GRAPH)); cmd)
+        {
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_EVALUATE_GRAPH, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status compareNodes(dagbase::CommandSystem &cmdSys, dagbase::ComparisonFlags cmpFlags)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_COMPARE_NODES)); cmd)
+        {
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COMPARE_NODES, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
