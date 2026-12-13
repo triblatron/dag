@@ -862,10 +862,6 @@ struct NodeEditorLiveScriptItem
 
     void makeItSo(dag::NodeEditorLive& sut, dagbase::CommandSystem& cmdSys, std::ostringstream* recordStr, std::istringstream** playbackStr, const std::string &caseName)
     {
-        cmd = dynamic_cast<dag::NodeEditorCommand *>(cmdSys.instantiateCommand(opcode));
-        if (cmd)
-            cmd->configure(*_config);
-        std::pmr::vector<dagbase::Variant> results;
         dagbase::Status actualStatus{dagbase::Status::STATUS_OK};
         switch (opcode)
         {
@@ -1049,7 +1045,6 @@ struct NodeEditorLiveScriptItem
         done = true;
     }
 
-    dag::NodeEditorCommand* cmd{ nullptr };
     VerificationNodeEditorLive* verification{ nullptr };
 
     bool done{ false };
