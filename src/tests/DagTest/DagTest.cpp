@@ -1040,7 +1040,7 @@ struct NodeEditorLiveScriptItem
         case dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE:
             // dagbase::ConfigurationElement::readConfig(config, "port", &portId);
             // dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(portId), portValue}, nullptr);
+            dag::setPortValue(cmdSys, portId, portValue);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);

@@ -212,5 +212,6 @@ namespace dag
     dagbase::Status DAG_API createTemplate(dagbase::CommandSystem& cmdSys, const std::string& nodeClass);
     dagbase::Status DAG_API evaluateGraph(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API compareNodes(dagbase::CommandSystem& cmdSys, dagbase::ComparisonFlags cmpFlags);
+    dagbase::Status DAG_API setPortValue(dagbase::CommandSystem& cmdSys, dagbase::PortID portId, const dagbase::Variant& portValue);
 
 }

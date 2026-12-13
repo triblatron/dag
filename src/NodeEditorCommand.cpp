@@ -247,13 +247,7 @@ namespace dag
         }
         case COMMAND_SET_PORT_VALUE:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            auto portId = dagbase::PortID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
-
-            return nodeEditor()->setPortValue(portId, args[1].as<dagbase::Value>());
+            return nodeEditor()->setPortValue(portId, dagbase::Value(portValue.as<dagbase::Value>().value()));
         }
         case COMMAND_SET_NODE_ACTIVE:
         {
@@ -416,6 +410,18 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_COMPARE_NODES)); cmd)
         {
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COMPARE_NODES, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status setPortValue(dagbase::CommandSystem &cmdSys, dagbase::PortID portId, const dagbase::Variant& portValue)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SET_PORT_VALUE)); cmd)
+        {
+            cmd->portId = portId;
+            cmd->portValue = portValue;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_PORT_VALUE, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
