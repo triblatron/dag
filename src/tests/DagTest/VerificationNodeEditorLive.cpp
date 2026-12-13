@@ -24,6 +24,20 @@ void VerificationNodeEditorLive::configure(dagbase::ConfigurationElement &config
     dagbase::ConfigurationElement::readConfig(config, "status", &status);
     dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
     dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
+    if (auto element = config.findElement("order"); element)
+    {
+        element->eachChild([this](dagbase::ConfigurationElement& child) {
+            if (child.numChildren() == 2)
+            {
+                decltype(order)::value_type entry;
+                entry.first = child.child(0)->asInteger(-1);
+                entry.second = child.child(1)->asInteger(-1);
+                order.emplace_back(entry);
+            }
+            return true;
+        });
+    }
+    dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
 }
 
 dagbase::Status VerificationNodeEditorLive::makeItSo(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg)

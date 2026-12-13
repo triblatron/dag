@@ -195,6 +195,8 @@ namespace dag
         dagbase::Variant portValue;
         dagbase::Node::Active active{dagbase::Node::ACTIVE_ON};
         std::string funcName;
+        dagbase::NodeArray actualOrder;
+        dagbase::NodeArray actualCycle;
 
     private:
         NodeEditorLive* _nodeEditor{nullptr};
@@ -214,5 +216,6 @@ namespace dag
     dagbase::Status DAG_API compareNodes(dagbase::CommandSystem& cmdSys, dagbase::ComparisonFlags cmpFlags);
     dagbase::Status DAG_API setPortValue(dagbase::CommandSystem& cmdSys, dagbase::PortID portId, const dagbase::Variant& portValue);
     dagbase::Status DAG_API setNodeActive(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, dagbase::Node::Active active);
+    dagbase::Status DAG_API topoSort(dagbase::CommandSystem& cmdSys, dagbase::NodeArray& order, dagbase::NodeArray& cycle);
 
 }

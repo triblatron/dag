@@ -210,8 +210,6 @@ namespace dag
         }
         case COMMAND_TOPO_SORT:
         {
-            dagbase::NodeArray actualOrder;
-            dagbase::NodeArray actualCycle;
             return nodeEditor()->topologicalSort(&actualOrder, &actualCycle);
         }
         case COMMAND_ADD_PORT:
@@ -408,6 +406,19 @@ namespace dag
             cmd->portId = portId;
             cmd->portValue = portValue;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_PORT_VALUE, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status topoSort(dagbase::CommandSystem &cmdSys, dagbase::NodeArray &order, dagbase::NodeArray &cycle)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_TOPO_SORT)); cmd)
+        {
+            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_TOPO_SORT, cmd, {}, nullptr);
+            order = cmd->actualOrder;
+            cycle = cmd->actualCycle;
+            return status;
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

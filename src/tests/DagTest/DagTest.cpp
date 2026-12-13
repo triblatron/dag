@@ -820,20 +820,6 @@ struct NodeEditorLiveScriptItem
 
             break;
         case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
-            if (auto element = config.findElement("order"); element)
-            {
-                element->eachChild([this](dagbase::ConfigurationElement& child) {
-                    if (child.numChildren() == 2)
-                    {
-                        decltype(order)::value_type entry;
-                        entry.first = child.child(0)->asInteger(-1);
-                        entry.second = child.child(1)->asInteger(-1);
-                        order.emplace_back(entry);
-                    }
-                    return true;
-                });
-            }
-            dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
 
             break;
         case dag::NodeEditorCommand::COMMAND_ADD_PORT:
@@ -999,7 +985,9 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
             actualStatus = dag::deserialise(cmdSys, filename, serialiseFormat);
             break;
-            case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
+        case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
+        {
+
             // if (auto element = config.findElement("order"); element)
             // {
             //     element->eachChild([this](dagbase::ConfigurationElement& child) {
@@ -1014,22 +1002,13 @@ struct NodeEditorLiveScriptItem
             //     });
             // }
             // dagbase::ConfigurationElement::readConfigVector(config, "cycle", &cycle);
-            {
-                std::pmr::vector<dagbase::Variant> args;
-                for (auto entry : order)
-                {
-                    args.emplace_back(entry.first);
-                    args.emplace_back(entry.second);
-                }
-                args.emplace_back(std::int64_t{-1});
-                args.emplace_back(std::int64_t{-1});
-                for (auto id : cycle)
-                {
-                    args.emplace_back(id);
-                }
-                cmdSys.makeItSo(opcode, cmd, args, nullptr);
-                break;
-            }
+            dagbase::NodeArray actualOrder;
+            dagbase::NodeArray actualCycle;
+
+            dag::topoSort(cmdSys, actualOrder, actualCycle);
+
+            break;
+        }
         case dag::NodeEditorCommand::COMMAND_ADD_PORT:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig(config, "name", &portName);
@@ -1133,8 +1112,6 @@ public:
     dag::NodeEditorInterface::SelectionMode selectionMode{ dag::NodeEditorInterface::SELECTION_UNKNOWN };
     dag::NodeEditorLive::GraphChildPath graphChildPath;
     std::string filename;
-    std::vector<std::pair<dagbase::NodeID, dagbase::NodeID>> order;
-    std::vector<dagbase::NodeID> cycle;
     float position[2]{};
     dagbase::ComparisonFlags cmpFlags{dagbase::CMP_NONE};
     dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_OBJECT_GRAPH};
