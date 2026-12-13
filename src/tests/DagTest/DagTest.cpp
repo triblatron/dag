@@ -986,12 +986,12 @@ struct NodeEditorLiveScriptItem
         case dag::NodeEditorCommand::COMMAND_SERIALISE:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
             // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
-            cmdSys.makeItSo(opcode, cmd, {filename, dagbase::Variant(serialiseFormat)}, nullptr);
+            dag::serialise(cmdSys, filename, serialiseFormat);
             break;
         case dag::NodeEditorCommand::COMMAND_DESERIALISE:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
             // dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
-            cmdSys.makeItSo(opcode, cmd, {filename, dagbase::Variant(serialiseFormat)}, nullptr);
+            dag::deserialise(cmdSys, filename, serialiseFormat);
             break;
             case dag::NodeEditorCommand::COMMAND_TOPO_SORT:
             // if (auto element = config.findElement("order"); element)
@@ -1055,7 +1055,7 @@ struct NodeEditorLiveScriptItem
             break;
         case dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT:
             // dagbase::ConfigurationElement::readConfig(config, "funcName", &funcName);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(funcName)}, nullptr);
+            dag::attachScript(cmdSys, funcName);
             break;
         default:
             break;

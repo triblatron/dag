@@ -197,12 +197,6 @@ namespace dag
         }
         case COMMAND_SERIALISE:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            auto filename = args[0].asString();
-            auto serialiseFormat = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dag::NodeEditorLive::SerialiseFormat>();
             auto backingStore = dagbase::createBackingStore("FileBackingStore");
             if (!backingStore)
             {
@@ -218,17 +212,9 @@ namespace dag
             delete ostr;
             delete backingStore;
             return actualStatus;
-            break;
         }
         case COMMAND_DESERIALISE:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            auto filename = args[0].asString();
-            auto serialiseFormat = std::get<dagbase::EnumValue>(args[1].as<dagbase::Value>().value()).get<dag::NodeEditorLive::SerialiseFormat>();
-
             auto backingStore = dagbase::createBackingStore("FileBackingStore");
             if (!backingStore)
                 return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
@@ -237,7 +223,10 @@ namespace dag
 
             if (!istr)
                 return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
-            return nodeEditor()->deserialise(serialiseFormat, *istr, lua);
+            auto actualStatus =  nodeEditor()->deserialise(serialiseFormat, *istr, lua);
+            delete istr;
+            delete backingStore;
+            return actualStatus;
         }
         case COMMAND_TOPO_SORT:
         {
@@ -311,11 +300,6 @@ namespace dag
         }
         case COMMAND_ATTACH_SCRIPT:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            auto funcName = args[0].asString();
             return nodeEditor()->attachScript(funcName);
         }
         default:
@@ -376,6 +360,43 @@ namespace dag
             cmd->selectionMode = mode;
             cmd->selection = selection;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SELECT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status attachScript(dagbase::CommandSystem &cmdSys, const std::string &funcName)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_ATTACH_SCRIPT)); cmd)
+        {
+            cmd->funcName = funcName;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_ATTACH_SCRIPT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status serialise(dagbase::CommandSystem &cmdSys, const std::string &filename,
+        dag::NodeEditorLive::SerialiseFormat format)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SERIALISE)); cmd)
+        {
+            cmd->filename = filename;
+            cmd->serialiseFormat = format;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SERIALISE, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status deserialise(dagbase::CommandSystem &cmdSys, const std::string &filename,
+        dag::NodeEditorLive::SerialiseFormat format)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DESERIALISE)); cmd)
+        {
+            cmd->filename = filename;
+            cmd->serialiseFormat = format;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DESERIALISE, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
