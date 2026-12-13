@@ -452,6 +452,26 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
     }
 
+    dagbase::Status browseDown(dagbase::CommandSystem &cmdSys)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_BROWSE_DOWN)); cmd)
+        {
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_BROWSE_DOWN, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status browseUp(dagbase::CommandSystem &cmdSys)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_BROWSE_UP)); cmd)
+        {
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_BROWSE_UP, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
     dagbase::Status setNodeActive(dagbase::CommandSystem &cmdSys, dagbase::NodeID nodeId, dagbase::Node::Active active)
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SET_NODE_ACTIVE)); cmd)

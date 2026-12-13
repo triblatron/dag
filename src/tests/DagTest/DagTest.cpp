@@ -957,10 +957,10 @@ struct NodeEditorLiveScriptItem
             //cmdSys.makeItSo(opcode, cmd, {nodeClass}, nullptr);
             break;
         case dag::NodeEditorCommand::COMMAND_BROWSE_DOWN:
-            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
+            actualStatus = dag::browseDown(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_BROWSE_UP:
-                cmdSys.makeItSo(opcode, cmd, {}, nullptr);
+            actualStatus = dag::browseUp(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_POSITION:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
