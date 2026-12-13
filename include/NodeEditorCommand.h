@@ -197,7 +197,7 @@ namespace dag
         std::string funcName;
         dagbase::NodeArray actualOrder;
         dagbase::NodeArray actualCycle;
-
+        std::string str;
     private:
         NodeEditorLive* _nodeEditor{nullptr};
         NodeEditorCommand* _decoratee{nullptr};
@@ -226,4 +226,7 @@ namespace dag
     dagbase::Status DAG_API browseUp(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API copyNode(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId);
     dagbase::Status DAG_API setNodePosition(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, float position[2]);
+    dagbase::Status DAG_API save(dagbase::CommandSystem& cmdSys);
+    dagbase::Status DAG_API load(dagbase::CommandSystem& cmdSys, const std::string& filename);
+
 }

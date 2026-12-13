@@ -166,14 +166,6 @@ void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dag
                 restored->readFlat(*istr, nodeLib, lua);
                 break;
             }
-            case dag::NodeEditorCommand::COMMAND_RECORD:
-            {
-                break;
-            }
-            case dag::NodeEditorCommand::COMMAND_PLAYBACK:
-            {
-                 break;
-            }
             default:
                 FAIL() << "Cannot deserialise unknown format";
                 break;

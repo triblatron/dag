@@ -148,19 +148,13 @@ namespace dag
             printer.setStr(&sstr);
             nodeEditor()->activeGraph()->toLua(printer);
             auto actualStatus = nodeEditor()->save(printer);
-            dagbase::Lua lua;
-            auto str = sstr.str();
-            results->emplace_back(str);
+            str = sstr.str();
+
             return actualStatus;
             break;
         }
         case COMMAND_LOAD:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-            auto filename = args[0].asString();
             return nodeEditor()->load(filename.c_str());
         }
         case COMMAND_SERIALISE:
@@ -484,6 +478,29 @@ namespace dag
             cmd->position[0] = position[0];
             cmd->position[1] = position[1];
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_POSITION, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status save(dagbase::CommandSystem &cmdSys)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SAVE)); cmd)
+        {
+            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_SAVE, cmd, {}, nullptr);
+
+            return status;
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status load(dagbase::CommandSystem &cmdSys, const std::string &filename)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_LOAD)); cmd)
+        {
+            cmd->filename = filename;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

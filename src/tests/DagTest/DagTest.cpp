@@ -729,9 +729,7 @@ struct NodeEditorLiveScriptItem
         dagbase::ConfigurationElement::readConfig<dag::NodeEditorCommand::Command>(config, "cmd", &dag::NodeEditorCommand::parseCommand, &opcode);
 
         verification = new VerificationNodeEditorLive();
-        verification->setNodeEditor(&sut);
         verification->configure(config);
-
         switch (opcode)
         {
         case dag::NodeEditorCommand::COMMAND_NOP:
@@ -969,11 +967,11 @@ struct NodeEditorLiveScriptItem
             dag::setNodePosition(cmdSys, nodeId, position);
             break;
         case dag::NodeEditorCommand::COMMAND_SAVE:
-            cmdSys.makeItSo(opcode, cmd, {}, nullptr);
+            dag::save(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_LOAD:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            cmdSys.makeItSo(opcode, cmd, {filename}, nullptr);
+            dag::load(cmdSys, filename);
             break;
         case dag::NodeEditorCommand::COMMAND_SERIALISE:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
@@ -1137,7 +1135,7 @@ public:
             element->eachChild([this](dagbase::ConfigurationElement& child) {
                 NodeEditorLiveScriptItem item;
 
-                item.configure(child, *_sut, _cmdSys);
+                item.configure(child, *_sut, *_cmdSys);
                 _items.emplace_back(item);
                 return true;
             });
@@ -1178,15 +1176,16 @@ public:
 
     void setUp(dagbase::ConfigurationElement& config)
     {
+        _cmdSys = new dagbase::CommandSystem();
         _sut = new dag::NodeEditorLive;
         _sut->setService(&_service);
         registerCommands();
-        configure(config);
     }
 
     void tearDown()
     {
         delete _sut;
+        delete _cmdSys;
     }
 
     void registerCommand(dag::NodeEditorCommand::Command cmd)
@@ -1194,7 +1193,8 @@ public:
         auto command = new dag::NodeEditorCommand(nullptr);
         command->setNodeEditor(_sut);
         command->cmd = cmd;
-        _cmdSys.registerCommand(cmd, command);
+        auto actualStatus = _cmdSys->registerCommand(cmd, command);
+        ASSERT_EQ(dagbase::Status{dagbase::Status::STATUS_OK}, actualStatus);
     }
 
     void makeItSo(dagbase::ConfigurationElement& config);
@@ -1203,7 +1203,7 @@ private:
     CaseArray _cases;
     using ItemArray = std::vector<NodeEditorLiveScriptItem>;
     ItemArray _items;
-    dagbase::CommandSystem _cmdSys;
+    dagbase::CommandSystem* _cmdSys{nullptr};
     std::ostringstream* _recordStr{nullptr};
     std::istringstream* _playbackStr{nullptr};
     dag::NodeEditorLive* _sut{nullptr};
@@ -1218,6 +1218,10 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
         for (const auto& currentCase : _cases)
         {
             setUp(config);
+            for (auto& item : _items)
+            {
+                item.verification->setNodeEditor(_sut);
+            }
             // Make the substitutions
             for (const auto& sub : currentCase.subs)
             {
@@ -1231,7 +1235,7 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
 
             for (auto& item : _items)
             {
-                item.makeItSo(*_sut, _cmdSys, _recordStr, &_playbackStr, currentCase.name);
+                item.makeItSo(*_sut, *_cmdSys, _recordStr, &_playbackStr, currentCase.name);
             }
             tearDown();
         }
@@ -1243,7 +1247,8 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
         // Original pattern with no explicit cases, just an implicit one with no substitutions
         for (auto item : _items)
         {
-            item.makeItSo(*_sut, _cmdSys, _recordStr, &_playbackStr, "<implicit>");
+            item.verification->setNodeEditor(_sut);
+            item.makeItSo(*_sut, *_cmdSys, _recordStr, &_playbackStr, "<implicit>");
         }
         tearDown();
     }
@@ -1282,7 +1287,7 @@ TEST_P(NodeEditorLive_testScripted, testExpectedValue)
     //dagbase::Lua lua;
     //auto graphConfig = dagbase::ConfigurationElement::fromFile(lua, graphFilename);
     //ASSERT_NE(nullptr, graphConfig);
-
+    _script.configure(*_scriptConfig);
     _script.makeItSo(*_scriptConfig);
 }
 
