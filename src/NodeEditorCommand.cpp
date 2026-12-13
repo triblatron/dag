@@ -214,25 +214,10 @@ namespace dag
         }
         case COMMAND_ADD_PORT:
         {
-            if (args.size() != 5)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
-            auto nodeId = dagbase::NodeID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
-            auto portName = *std::get<dagbase::Value::TYPE_STRING>(args[1].as<dagbase::Value>().value());
-            auto portDirection = std::get<dagbase::EnumValue>(args[2].as<dagbase::Value>().value()).get<dagbase::PortDirection::Direction>();
-            auto portFlags = std::get<dagbase::EnumValue>(args[3].as<dagbase::Value>().value()).get<dagbase::Port::PortFlags>();
-            return nodeEditor()->addPort(nodeId, portName, portDirection, portFlags, args[4].as<dagbase::Value>());
+            return nodeEditor()->addPort(nodeId, portName, portDirection, portFlags, dagbase::Value(portValue.as<dagbase::Value>().value()));
         }
         case COMMAND_DELETE_PORT:
         {
-            if (args.size() != 1)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
-            auto portId = dagbase::PortID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
             return nodeEditor()->deletePort(portId);
         }
         case COMMAND_SET_PORT_VALUE:
@@ -419,6 +404,33 @@ namespace dag
             order = cmd->actualOrder;
             cycle = cmd->actualCycle;
             return status;
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status addPort(dagbase::CommandSystem &cmdSys, dagbase::NodeID nodeId, const std::string& portName,
+                            dagbase::PortDirection::Direction portDirection, dagbase::Port::PortFlags portFlags, const dagbase::Variant &portValue)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_ADD_PORT)); cmd)
+        {
+            cmd->nodeId = nodeId;
+            cmd->portName = portName;
+            cmd->portDirection = portDirection;
+            cmd->portFlags = portFlags;
+            cmd->portValue = portValue;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_ADD_PORT, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status deletePort(dagbase::CommandSystem &cmdSys, dagbase::PortID portId)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DELETE_PORT)); cmd)
+        {
+            cmd->portId = portId;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DELETE_PORT, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

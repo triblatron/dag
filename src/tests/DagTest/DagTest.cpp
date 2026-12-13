@@ -1015,11 +1015,11 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig<dagbase::PortDirection::Direction>(config, "direction", &dagbase::PortDirection::parseFromString, &portDirection);
             // dagbase::ConfigurationElement::readConfig<dagbase::Port::PortFlags>(config, "portFlags", &dagbase::Port::parsePortFlags, &portFlags);
             // dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId), portName, dagbase::Variant(portDirection), dagbase::Variant(portFlags), portValue }, nullptr);
+            actualStatus = dag::addPort(cmdSys, nodeId, portName, portDirection, portFlags, portValue);
             break;
         case dag::NodeEditorCommand::COMMAND_DELETE_PORT:
             // dagbase::ConfigurationElement::readConfig(config, "port", &portId);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(portId)}, nullptr);
+            actualStatus = dag::deletePort(cmdSys, portId);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE:
             // dagbase::ConfigurationElement::readConfig(config, "port", &portId);

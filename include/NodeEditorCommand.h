@@ -217,5 +217,8 @@ namespace dag
     dagbase::Status DAG_API setPortValue(dagbase::CommandSystem& cmdSys, dagbase::PortID portId, const dagbase::Variant& portValue);
     dagbase::Status DAG_API setNodeActive(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, dagbase::Node::Active active);
     dagbase::Status DAG_API topoSort(dagbase::CommandSystem& cmdSys, dagbase::NodeArray& order, dagbase::NodeArray& cycle);
+    dagbase::Status DAG_API addPort(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, const std::string& portName, dagbase::PortDirection::Direction portDirection, dagbase::Port::PortFlags portFlags, const
+                                    dagbase::Variant &portValue);
+    dagbase::Status DAG_API deletePort(dagbase::CommandSystem& cmdSys, dagbase::PortID portId);
 
 }
