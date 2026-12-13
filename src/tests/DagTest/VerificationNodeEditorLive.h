@@ -210,10 +210,10 @@ struct ExistingNodeEditorLive
 
 using NodeEditorLiveAssertion = Assertion<dag::NodeEditorLive>;
 
-class VerificationNodeEditorLive : public dagbase::Verification
+class VerificationNodeEditorLive
 {
 public:
-    VerificationNodeEditorLive(dag::NodeEditorCommand* decoratee);
+    VerificationNodeEditorLive();
 
     void setCaseName(const std::string& name)
     {
@@ -230,20 +230,19 @@ public:
         return _nodeEditor;
     }
 
-    void setVerificationValue(std::uint32_t assertionIndex, dagbase::Variant value) override
+    void setVerificationValue(std::uint32_t assertionIndex, dagbase::Variant value)
     {
         assertions[assertionIndex].setValue(value);
     }
 
-    void configure(dagbase::ConfigurationElement& config) override;
+    void configure(dagbase::ConfigurationElement& config);
 
-    dagbase::Status makeItSo(const std::string& msg) override;
+    dagbase::Status makeItSo(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg);
 
-    void verify();
+    void verify(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus);
 private:
     std::string _caseName;
     std::string _str;
-    dag::NodeEditorCommand* _cmd{nullptr};
     dag::NodeEditorLive* _nodeEditor{nullptr};
 public:
     dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_UNKNOWN};
@@ -252,7 +251,6 @@ public:
     std::vector<dagbase::NodeID> cycle;
     std::string description;
     dagbase::Status status{dagbase::Status::STATUS_OK};
-    dagbase::Status actualStatus{dagbase::Status::STATUS_OK};
     using ExistingArray = std::vector<ExistingNodeEditorLive>;
     ExistingArray existing;
     using AssertionArray = std::vector<NodeEditorLiveAssertion>;

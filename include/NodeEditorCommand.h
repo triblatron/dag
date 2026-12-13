@@ -213,5 +213,6 @@ namespace dag
     dagbase::Status DAG_API evaluateGraph(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API compareNodes(dagbase::CommandSystem& cmdSys, dagbase::ComparisonFlags cmpFlags);
     dagbase::Status DAG_API setPortValue(dagbase::CommandSystem& cmdSys, dagbase::PortID portId, const dagbase::Variant& portValue);
+    dagbase::Status DAG_API setNodeActive(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, dagbase::Node::Active active);
 
 }

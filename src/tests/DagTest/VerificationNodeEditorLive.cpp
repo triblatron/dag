@@ -7,11 +7,11 @@
 #include "VerificationNodeEditorLive.h"
 
 #include "MemoryNodeLibrary.h"
+#include "NodeEditorCommand.h"
+#include "NodeEditorCommand.h"
 #include "test/TestUtils.h"
 
-VerificationNodeEditorLive::VerificationNodeEditorLive(dag::NodeEditorCommand *decoratee)
-    :
-_cmd(decoratee)
+VerificationNodeEditorLive::VerificationNodeEditorLive()
 {
     // Do nothing.
 }
@@ -22,11 +22,13 @@ void VerificationNodeEditorLive::configure(dagbase::ConfigurationElement &config
     dagbase::ConfigurationElement::readConfigVector(config, "existing", &existing);
     dagbase::ConfigurationElement::readConfigVector(config, "assertions", &assertions);
     dagbase::ConfigurationElement::readConfig(config, "status", &status);
+    dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
+    dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
 }
 
-dagbase::Status VerificationNodeEditorLive::makeItSo(const std::string& msg)
+dagbase::Status VerificationNodeEditorLive::makeItSo(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg)
 {
-    verify();
+    verify(cmd, actualStatus);
 
     for (const auto& a : existing)
     {
@@ -40,9 +42,9 @@ dagbase::Status VerificationNodeEditorLive::makeItSo(const std::string& msg)
     return actualStatus;
 }
 
-void VerificationNodeEditorLive::verify()
+void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus)
 {
-    switch (_cmd->cmd)
+    switch (cmd)
     {
     case dag::NodeEditorCommand::COMMAND_NOP:
         actualStatus = status;
@@ -232,17 +234,17 @@ void VerificationNodeEditorLive::verify()
         break;
     }
     default:
-        FAIL() << "Got into an unhandled command " << dag::NodeEditorCommand::commandToString(_cmd->cmd);
+        FAIL() << "Got into an unhandled command " << dag::NodeEditorCommand::commandToString(cmd);
         break;
     }
     
-    ASSERT_EQ(status.status, actualStatus.status)  << _caseName << ':' << dag::NodeEditorCommand::commandToString(_cmd->cmd) << ":Expected a status of " << dagbase::Status::statusCodeToString(status.status) << ", got " << dagbase::Status::statusCodeToString(actualStatus.status);
-    ASSERT_EQ(status.resultType, actualStatus.resultType) << _caseName << ':' << dag::NodeEditorCommand::commandToString(_cmd->cmd) << ":Expected a resultType of " << dagbase::Status::resultTypeToString(status.resultType) << ", got " << dagbase::Status::resultTypeToString(actualStatus.resultType);
-    ASSERT_EQ(status.result, actualStatus.result) << _caseName << ':' << dag::NodeEditorCommand::commandToString(_cmd->cmd);
+    ASSERT_EQ(status.status, actualStatus.status)  << _caseName << ':' << dag::NodeEditorCommand::commandToString(cmd) << ":Expected a status of " << dagbase::Status::statusCodeToString(status.status) << ", got " << dagbase::Status::statusCodeToString(actualStatus.status);
+    ASSERT_EQ(status.resultType, actualStatus.resultType) << _caseName << ':' << dag::NodeEditorCommand::commandToString(cmd) << ":Expected a resultType of " << dagbase::Status::resultTypeToString(status.resultType) << ", got " << dagbase::Status::resultTypeToString(actualStatus.resultType);
+    ASSERT_EQ(status.result, actualStatus.result) << _caseName << ':' << dag::NodeEditorCommand::commandToString(cmd);
 
     for (auto a : assertions)
     {
-        a.makeItSo(*nodeEditor(), dag::NodeEditorCommand::commandToString(_cmd->cmd));
+        a.makeItSo(*nodeEditor(), dag::NodeEditorCommand::commandToString(cmd));
     }
     for (auto e : existing)
     {
