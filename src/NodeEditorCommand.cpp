@@ -133,17 +133,10 @@ namespace dag
         }
         case COMMAND_SET_POSITION:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
-            auto nodeId = dagbase::NodeID(std::get<std::uint32_t>(args[0].as<dagbase::Value>().value()));
-            auto position = std::get<dagbase::Value::TYPE_VEC2>(args[1].as<dagbase::Value>().value());
             auto node = nodeEditor()->activeGraph()->node(nodeId);
             if (node)
             {
-                node->setPosition(position.x, position.y);
+                node->setPosition(position[0], position[1]);
                 return dagbase::Status{dagbase::Status::STATUS_OK};
             }
             break;
@@ -478,6 +471,19 @@ namespace dag
         {
             cmd->nodeId = nodeId;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COPY_NODE, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status setNodePosition(dagbase::CommandSystem &cmdSys, dagbase::NodeID nodeId, float position[2])
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SET_POSITION)); cmd)
+        {
+            cmd->nodeId = nodeId;
+            cmd->position[0] = position[0];
+            cmd->position[1] = position[1];
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_POSITION, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

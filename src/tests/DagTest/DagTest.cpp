@@ -966,7 +966,7 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
             // dagbase::ConfigurationElement::readConfig(config, "x", &position[0]);
             // dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId), dagbase::Variant(dagbase::Value(position[0])), dagbase::Variant(dagbase::Value(position[1]))}, nullptr);
+            dag::setNodePosition(cmdSys, nodeId, position);
             break;
         case dag::NodeEditorCommand::COMMAND_SAVE:
             cmdSys.makeItSo(opcode, cmd, {}, nullptr);

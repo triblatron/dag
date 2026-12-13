@@ -225,5 +225,5 @@ namespace dag
     dagbase::Status DAG_API browseDown(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API browseUp(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API copyNode(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId);
-
+    dagbase::Status DAG_API setNodePosition(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, float position[2]);
 }
