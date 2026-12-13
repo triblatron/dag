@@ -245,7 +245,7 @@ private:
     std::string _str;
     dag::NodeEditorLive* _nodeEditor{nullptr};
 public:
-    dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_UNKNOWN};
+    dag::NodeEditorLive::SerialiseFormat serialiseFormat{dag::NodeEditorLive::SERIALISE_OBJECT_GRAPH};
     std::string filename;
     std::vector<std::pair<dagbase::NodeID, dagbase::NodeID>> order;
     std::vector<dagbase::NodeID> cycle;

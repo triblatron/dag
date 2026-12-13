@@ -221,5 +221,6 @@ namespace dag
                                     dagbase::Variant &portValue);
     dagbase::Status DAG_API deletePort(dagbase::CommandSystem& cmdSys, dagbase::PortID portId);
     dagbase::Status DAG_API createChild(dagbase::CommandSystem& cmdSys);
+    dagbase::Status DAG_API deleteNode(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId);
 
 }

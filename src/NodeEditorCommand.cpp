@@ -101,12 +101,7 @@ namespace dag
         }
         case COMMAND_DELETE_NODE:
         {
-            if (args.size() != 2)
-            {
-                return dagbase::Status{dagbase::Status::STATUS_SYNTAX_ERROR};
-            }
-
-            return nodeEditor()->deleteNode(dagbase::NodeID(std::get<dagbase::Value::TYPE_UINT32>(args[1].as<dagbase::Value>().value())));
+            return nodeEditor()->deleteNode(nodeId);
         }
         case COMMAND_COPY_NODE:
         {
@@ -441,6 +436,17 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CREATE_CHILD)); cmd)
         {
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_CHILD, cmd, {}, nullptr);
+        }
+
+        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    dagbase::Status deleteNode(dagbase::CommandSystem &cmdSys, dagbase::NodeID nodeId)
+    {
+        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DELETE_NODE)); cmd)
+        {
+            cmd->nodeId = nodeId;
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DELETE_NODE, cmd, {}, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

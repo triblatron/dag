@@ -914,7 +914,7 @@ struct NodeEditorLiveScriptItem
             }
         case dag::NodeEditorCommand::COMMAND_CREATE_CHILD:
             // No parameters.
-create            actualStatus = dag::createChild(cmdSys);
+            actualStatus = dag::createChild(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH:
             // if (auto element = config.findElement("graphPath"); element)
@@ -938,7 +938,7 @@ create            actualStatus = dag::createChild(cmdSys);
         }
         case dag::NodeEditorCommand::COMMAND_DELETE_NODE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId)}, nullptr);
+            actualStatus = dag::deleteNode(cmdSys, nodeId);
             break;
         case dag::NodeEditorCommand::COMMAND_COPY_NODE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
