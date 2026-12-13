@@ -942,7 +942,7 @@ struct NodeEditorLiveScriptItem
             break;
         case dag::NodeEditorCommand::COMMAND_COPY_NODE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            cmdSys.makeItSo(opcode, cmd, {dagbase::Variant(nodeId)}, nullptr);
+            actualStatus = dag::copyNode(cmdSys, nodeId);
             break;
         case dag::NodeEditorCommand::COMMAND_COMPARE_NODES:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
