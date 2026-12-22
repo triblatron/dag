@@ -77,11 +77,9 @@ namespace dag
 
         dagbase::Status undo() override;
 
-        dagbase::Status redo(std::ostream& logStr, dagbase::Lua& lua) override;
+        dagbase::Status redo(std::ostream& logStr) override;
 
-        dagbase::Status makeItSo(std::ostream& logStr, dagbase::Lua& lua) override;
-
-        void log(std::ostream& logStr) override;
+        dagbase::Status makeItSo(std::ostream& logStr) override;
 
         static const char* commandToString(Command value)
         {

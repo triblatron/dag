@@ -1168,6 +1168,8 @@ public:
     void setUp(dagbase::ConfigurationElement& config)
     {
         _cmdSys = new dagbase::CommandSystem();
+        _recordStr = new std::ostringstream();
+        _cmdSys->setLog(_recordStr);
         _sut = new dag::NodeEditorLive;
         _sut->setService(&_service);
         registerCommands();

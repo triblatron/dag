@@ -42,12 +42,12 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 
-    dagbase::Status NodeEditorCommand::redo(std::ostream& logStr, dagbase::Lua& lua)
+    dagbase::Status NodeEditorCommand::redo(std::ostream& logStr)
     {
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 
-    dagbase::Status NodeEditorCommand::makeItSo(std::ostream& logStr, dagbase::Lua& lua)
+    dagbase::Status NodeEditorCommand::makeItSo(std::ostream& logStr)
     {
         switch (cmd)
         {
@@ -210,10 +210,6 @@ namespace dag
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
-    }
-
-    void NodeEditorCommand::log(std::ostream &logStr)
-    {
     }
 
     dagbase::Status createNode(dagbase::CommandSystem &cmdSys, const std::string &nodeClass,
