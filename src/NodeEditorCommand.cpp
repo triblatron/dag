@@ -42,13 +42,12 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 
-    dagbase::Status NodeEditorCommand::redo(std::pmr::vector<dagbase::Variant> *results)
+    dagbase::Status NodeEditorCommand::redo(std::ostream& logStr, dagbase::Lua& lua)
     {
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 
-    dagbase::Status NodeEditorCommand::makeItSo(const std::pmr::vector<dagbase::Variant> &args,
-                                                std::pmr::vector<dagbase::Variant> *results)
+    dagbase::Status NodeEditorCommand::makeItSo(std::ostream& logStr, dagbase::Lua& lua)
     {
         switch (cmd)
         {
@@ -213,15 +212,19 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
     }
 
+    void NodeEditorCommand::log(std::ostream &logStr)
+    {
+    }
+
     dagbase::Status createNode(dagbase::CommandSystem &cmdSys, const std::string &nodeClass,
-        const std::string &nodeName)
+                               const std::string &nodeName)
     {
         auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CREATE_NODE));
         if (cmd)
         {
             cmd->nodeClass = nodeClass;
             cmd->nodeName = nodeName;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_NODE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_NODE, nullptr);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
@@ -234,7 +237,7 @@ namespace dag
         {
             cmd->fromPort = fromPort;
             cmd->toPort = toPort;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CONNECT, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CONNECT, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -249,7 +252,7 @@ namespace dag
             cmd->signalPath = signalPath;
             cmd->fromPort = fromPort;
             cmd->toPort = toPort;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DISCONNECT, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DISCONNECT, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -262,7 +265,7 @@ namespace dag
         {
             cmd->selectionMode = mode;
             cmd->selection = selection;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SELECT, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SELECT, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -273,7 +276,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_LOAD_SCRIPTS)); cmd)
         {
             cmd->filename = filename;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD_SCRIPTS, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD_SCRIPTS, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -284,7 +287,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_ATTACH_SCRIPT)); cmd)
         {
             cmd->funcName = funcName;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_ATTACH_SCRIPT, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_ATTACH_SCRIPT, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -297,7 +300,7 @@ namespace dag
         {
             cmd->filename = filename;
             cmd->serialiseFormat = format;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SERIALISE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SERIALISE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -310,7 +313,7 @@ namespace dag
         {
             cmd->filename = filename;
             cmd->serialiseFormat = format;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DESERIALISE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DESERIALISE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -321,7 +324,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CREATE_TEMPLATE)); cmd)
         {
             cmd->nodeClass = nodeClass;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_TEMPLATE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_TEMPLATE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -331,7 +334,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_EVALUATE_GRAPH)); cmd)
         {
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_EVALUATE_GRAPH, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_EVALUATE_GRAPH, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -341,7 +344,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_COMPARE_NODES)); cmd)
         {
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COMPARE_NODES, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COMPARE_NODES, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -353,7 +356,7 @@ namespace dag
         {
             cmd->portId = portId;
             cmd->portValue = portValue;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_PORT_VALUE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_PORT_VALUE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -363,7 +366,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_TOPO_SORT)); cmd)
         {
-            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_TOPO_SORT, cmd, {}, nullptr);
+            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_TOPO_SORT, cmd);
             order = cmd->actualOrder;
             cycle = cmd->actualCycle;
             return status;
@@ -382,7 +385,7 @@ namespace dag
             cmd->portDirection = portDirection;
             cmd->portFlags = portFlags;
             cmd->portValue = portValue;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_ADD_PORT, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_ADD_PORT, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -393,7 +396,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DELETE_PORT)); cmd)
         {
             cmd->portId = portId;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DELETE_PORT, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DELETE_PORT, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -403,7 +406,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_CREATE_CHILD)); cmd)
         {
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_CHILD, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_CHILD, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -414,7 +417,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DELETE_NODE)); cmd)
         {
             cmd->nodeId = nodeId;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DELETE_NODE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DELETE_NODE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -424,7 +427,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_BROWSE_DOWN)); cmd)
         {
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_BROWSE_DOWN, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_BROWSE_DOWN, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -434,7 +437,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_BROWSE_UP)); cmd)
         {
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_BROWSE_UP, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_BROWSE_UP, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -445,7 +448,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_COPY_NODE)); cmd)
         {
             cmd->nodeId = nodeId;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COPY_NODE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COPY_NODE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -458,7 +461,7 @@ namespace dag
             cmd->nodeId = nodeId;
             cmd->position[0] = position[0];
             cmd->position[1] = position[1];
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_POSITION, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_POSITION, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -468,7 +471,7 @@ namespace dag
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SAVE)); cmd)
         {
-            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_SAVE, cmd, {}, nullptr);
+            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_SAVE, cmd);
 
             return status;
         }
@@ -481,7 +484,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_LOAD)); cmd)
         {
             cmd->filename = filename;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -492,7 +495,7 @@ namespace dag
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH)); cmd)
         {
             cmd->graphChildPath = path;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
@@ -504,7 +507,7 @@ namespace dag
         {
             cmd->nodeId = nodeId;
             cmd->active = active;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_NODE_ACTIVE, cmd, {}, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_NODE_ACTIVE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

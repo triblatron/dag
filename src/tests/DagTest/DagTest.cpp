@@ -11,7 +11,6 @@
 #include "NodeEditorLive.h"
 #include "Boundary.h"
 #include "core/SignalPath.h"
-#include "CreateNode.h"
 #include "core/ByteBuffer.h"
 #include "FileSystemTraverser.h"
 #include "NodePluginScanner.h"
@@ -1664,21 +1663,6 @@ TEST(GraphTest, testCreateNode)
     ASSERT_NE(nullptr, node);
     sut->addNode(node);
     delete nodeLib;
-    delete sut;
-}
-
-TEST(CommandTest, testCreateNode)
-{
-    auto nodeEditor = new dag::NodeEditorLive();
-    auto sut = new dag::CreateNode(nodeEditor);
-    auto status = sut->makeItSo({"FooTyped", "foo1"}, nullptr);
-    ASSERT_EQ(dagbase::Status::STATUS_OK, status.status);
-    ASSERT_EQ(size_t{1}, nodeEditor->find("activeGraph.numNodes").asUint32());
-    sut->undo();
-    ASSERT_EQ(size_t{0}, nodeEditor->activeGraph()->numNodes());
-    status = sut->redo(nullptr);
-    ASSERT_EQ(dagbase::Status::STATUS_OK, status.status);
-    ASSERT_EQ(size_t{1}, nodeEditor->activeGraph()->numNodes());
     delete sut;
 }
 

@@ -77,9 +77,11 @@ namespace dag
 
         dagbase::Status undo() override;
 
-        dagbase::Status redo(std::pmr::vector<dagbase::Variant>* results) override;
+        dagbase::Status redo(std::ostream& logStr, dagbase::Lua& lua) override;
 
-        dagbase::Status makeItSo(const std::pmr::vector<dagbase::Variant>& args, std::pmr::vector<dagbase::Variant>* results) override;
+        dagbase::Status makeItSo(std::ostream& logStr, dagbase::Lua& lua) override;
+
+        void log(std::ostream& logStr) override;
 
         static const char* commandToString(Command value)
         {
