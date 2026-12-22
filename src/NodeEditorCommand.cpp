@@ -224,7 +224,7 @@ namespace dag
         {
             cmd->nodeClass = nodeClass;
             cmd->nodeName = nodeName;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_NODE, nullptr);
+            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_CREATE_NODE, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
