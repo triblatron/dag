@@ -42,12 +42,12 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 
-    dagbase::Status NodeEditorCommand::redo(std::ostream& logStr)
+    dagbase::Status NodeEditorCommand::redo(dagbase::TransactionLog& log)
     {
         return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
     }
 
-    dagbase::Status NodeEditorCommand::makeItSo(std::ostream& logStr)
+    dagbase::Status NodeEditorCommand::makeItSo(dagbase::TransactionLog& log)
     {
         switch (cmd)
         {

@@ -34,6 +34,7 @@
 
 #include "VerificationNodeEditorLive.h"
 #include "core/CommandSystem.h"
+#include "core/TransactionLog.h"
 
 class MemoryNodeLibraryTest : public ::testing::TestWithParam<std::tuple<const char*, const char*, size_t, const char*, dagbase::PortDirection::Direction, double>>
 {
@@ -1169,7 +1170,9 @@ public:
     {
         _cmdSys = new dagbase::CommandSystem();
         _recordStr = new std::ostringstream();
-        _cmdSys->setLog(_recordStr);
+        _log = new dagbase::TransactionLog();
+        _log->setStr(_recordStr);
+        _cmdSys->setLog(_log);
         _sut = new dag::NodeEditorLive;
         _sut->setService(&_service);
         registerCommands();
@@ -1198,6 +1201,7 @@ private:
     ItemArray _items;
     dagbase::CommandSystem* _cmdSys{nullptr};
     std::ostringstream* _recordStr{nullptr};
+    dagbase::TransactionLog* _log{nullptr};
     std::istringstream* _playbackStr{nullptr};
     dag::NodeEditorLive* _sut{nullptr};
     TestService _service;
