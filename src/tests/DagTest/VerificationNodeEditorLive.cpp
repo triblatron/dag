@@ -116,25 +116,6 @@ void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dag
     {
         break;
     }
-    case dag::NodeEditorCommand::COMMAND_SAVE:
-    {
-        dagbase::DebugPrinter printer;
-        std::ostringstream sstr;
-        printer.setStr(&sstr);
-        nodeEditor()->activeGraph()->toLua(printer);
-        actualStatus = nodeEditor()->save(printer);
-        dagbase::Lua lua;
-        dag::MemoryNodeLibrary nodeLib;
-        auto str = sstr.str();
-        auto restored = dagbase::Graph::fromString(nodeLib, str.c_str(), &actualStatus);
-        ASSERT_NE(nullptr, restored);
-        ASSERT_TRUE(nodeEditor()->activeGraph()->equals(*restored, static_cast<dagbase::ComparisonFlags>(dagbase::CMP_IDENT_BIT|dagbase::CMP_NAME_BIT|dagbase::CMP_CONNECTIONS_BIT))) << _caseName;
-        break;
-    }
-    case dag::NodeEditorCommand::COMMAND_LOAD:
-    {
-        break;
-    }
     case dag::NodeEditorCommand::COMMAND_SERIALISE:
     {
         auto backingStore = dagbase::createBackingStore("FileBackingStore");

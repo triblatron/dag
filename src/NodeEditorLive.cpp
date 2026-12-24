@@ -86,23 +86,6 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_OBJECT_NOT_FOUND};
     }
 
-    dagbase::Status NodeEditorLive::load(const char* filename)
-    {
-        dagbase::Status status{ dagbase::Status::STATUS_UNKNOWN };
-        auto g = dagbase::Graph::fromFile(*_nodeLib, filename, &status);
-
-        if (g)
-        {
-            void* service = _graph->service();
-            delete _graph;
-            _graph = g;
-            _graph->setService(service);
-            _activeGraph = _graph;
-        }
-
-        return status;
-    }
-
     void NodeEditorLive::eachClass(std::function<bool(const std::string&, dagbase::Node&)> f)
     {
         if (_nodeLib)
@@ -702,23 +685,6 @@ namespace dag
         else
         {
             status.status = dagbase::Status::STATUS_SYNTAX_ERROR;
-        }
-
-        return status;
-    }
-
-    dagbase::Status NodeEditorLive::save(dagbase::DebugPrinter &printer)
-    {
-        dagbase::Status status;
-
-        if (_graph)
-        {
-            _graph->toLua(printer);
-            status.status = dagbase::Status::STATUS_OK;
-        }
-        else
-        {
-            status.status = dagbase::Status::STATUS_INTERNAL_ERROR;
         }
 
         return status;

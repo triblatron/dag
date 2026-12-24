@@ -124,21 +124,6 @@ namespace dag
             }
             break;
         }
-        case COMMAND_SAVE:
-        {
-            dagbase::DebugPrinter printer;
-            std::ostringstream sstr;
-            printer.setStr(&sstr);
-            nodeEditor()->activeGraph()->toLua(printer);
-            auto actualStatus = nodeEditor()->save(printer);
-            str = sstr.str();
-
-            return actualStatus;
-        }
-        case COMMAND_LOAD:
-        {
-            return nodeEditor()->load(filename.c_str());
-        }
         case COMMAND_SERIALISE:
         {
             auto backingStore = dagbase::createBackingStore("FileBackingStore");

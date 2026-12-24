@@ -61,8 +61,6 @@ namespace dag
             return _graph;
         }
 
-        dagbase::Status load(const char* filename);
-
         void eachClass(std::function<bool(const std::string&, dagbase::Node&)> f);
 
         void eachNode(std::function<bool(dagbase::Node*)> f);
@@ -115,8 +113,6 @@ namespace dag
         dagbase::Status browseDown();
 
         dagbase::Status browseUp();
-
-        dagbase::Status save(dagbase::DebugPrinter& printer);
 
         dagbase::Status serialise(SerialiseFormat format, dagbase::OutputStream& str, dagbase::Lua& lua);
 
