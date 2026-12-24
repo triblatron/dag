@@ -102,10 +102,12 @@ namespace dag
         }
         case COMMAND_COMPARE_NODES:
         {
+            log.addArgument(dagbase::Variant(std::uint32_t(cmpFlags)));
             return nodeEditor()->compareNodes(cmpFlags);
         }
         case COMMAND_CREATE_TEMPLATE:
         {
+            log.addArgument(nodeClass);
             return nodeEditor()->createTemplate(nodeClass);
         }
         case COMMAND_BROWSE_DOWN:
@@ -177,6 +179,9 @@ namespace dag
         }
         case COMMAND_SET_PORT_VALUE:
         {
+            log.addArgument(portId);
+            log.addArgument(portValue);
+
             return nodeEditor()->setPortValue(portId, dagbase::Value(portValue.as<dagbase::Value>().value()));
         }
         case COMMAND_SET_NODE_ACTIVE:
@@ -218,7 +223,7 @@ namespace dag
             {
                 if (lua.top()<3)
                 {
-                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get()));
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get())-1);
                 }
 
                 std::string nodeClass;
@@ -246,7 +251,7 @@ namespace dag
             {
                 if (lua.top()<2)
                 {
-                    luaL_error(lua.get(), "Expected >= 2 arguments, got %d", lua_gettop(lua.get()));
+                    luaL_error(lua.get(), "Expected >= 1 arguments, got %d", lua_gettop(lua.get())-1);
                 }
 
                 NodeEditorLive::SelectionMode mode{NodeEditorLive::SELECTION_UNKNOWN};
@@ -266,6 +271,47 @@ namespace dag
                     selectedNodes.emplace_back(argN.cast(dagbase::Variant::TYPE_UINT).asUint32());
                 }
                 select(cmdSys, mode, selectedNodes);
+
+                break;
+            }
+            case COMMAND_COMPARE_NODES:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 1 argument, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::ComparisonFlags cmpFlags{dagbase::CMP_NONE};
+
+                dagbase::Variant arg1;
+
+                arg1.fromLua(lua, 2);
+
+                if (arg1.has_value())
+                {
+                    cmpFlags = static_cast<dagbase::ComparisonFlags>(arg1.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+
+                compareNodes(cmdSys, cmpFlags);
+
+                break;
+            }
+            case COMMAND_CREATE_TEMPLATE:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 1 argument, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                std::string nodeClass;
+                if (arg1.has_value())
+                {
+                    nodeClass = arg1.asString();
+                }
+
+                createTemplate(cmdSys, nodeClass);
 
                 break;
             }
@@ -297,7 +343,7 @@ namespace dag
             {
                 if (lua.top()<3)
                 {
-                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get()));
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get())-1);
                 }
 
                 NodeEditorLive::SerialiseFormat format{NodeEditorLive::SERIALISE_UNKNOWN};
@@ -315,6 +361,33 @@ namespace dag
                     filename = arg2.asString();
                 }
                 deserialise(cmdSys, filename, format);
+                break;
+            }
+            case COMMAND_SET_PORT_VALUE:
+            {
+                if (lua.top()<3)
+                {
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::PortID portId;
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+
+                if (arg1.has_value())
+                {
+                    portId = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (!arg2.has_value())
+                {
+                    luaL_error(lua.get(), "Expected a Variant for argument 2");
+                }
+                setPortValue(cmdSys, portId, arg2);
+
                 break;
             }
             case COMMAND_EVALUATE_GRAPH:
