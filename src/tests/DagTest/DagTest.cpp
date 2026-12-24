@@ -1194,6 +1194,8 @@ public:
     }
 
     void makeItSo(dagbase::ConfigurationElement& config);
+
+    void verify();
 private:
     using CaseArray = std::vector<NodeEditorLiveCase>;
     CaseArray _cases;
@@ -1207,11 +1209,32 @@ private:
     TestService _service;
 };
 
+void NodeEditorLiveScript::verify()
+{
+    ASSERT_NE(nullptr, _sut);
+    ASSERT_NE(nullptr, _recordStr);
+    // Create a new system
+    auto origEditor = _sut;
+    _sut = new dag::NodeEditorLive;
+    _playbackStr = new std::istringstream(_recordStr->str());
+    delete _cmdSys;
+    _cmdSys = new dagbase::CommandSystem();
+    registerCommands();
+    delete _recordStr;
+    _recordStr = new std::ostringstream();
+    _log->setStr(_recordStr);
+    _cmdSys->setLog(_log);
+    _cmdSys->registerDispatch(dag::NodeEditorCommand::COMMAND_NOP, dag::NodeEditorCommand::COMMAND_PLAYBACK+1, &dag::NodeEditorCommand::dispatch);
+    _cmdSys->playback(*_playbackStr);
+    EXPECT_TRUE(_sut->rootGraph()->equals(*origEditor->rootGraph(), static_cast<dagbase::ComparisonFlags>(dagbase::CMP_NAME_BIT|dagbase::CMP_CONNECTIONS_BIT|dagbase::CMP_IDENT_BIT)));
+    // Playback log against new system
+    // Compare state of new system with that of original system
+}
+
 void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
 {
     if (!_cases.empty())
     {
-
         for (const auto& currentCase : _cases)
         {
             setUp(config);
@@ -1234,6 +1257,7 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
             {
                 item.makeItSo(*_sut, *_cmdSys, _recordStr, &_playbackStr, currentCase.name);
             }
+            verify();
             tearDown();
         }
     }
@@ -1247,6 +1271,7 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
             item.verification->setNodeEditor(_sut);
             item.makeItSo(*_sut, *_cmdSys, _recordStr, &_playbackStr, "<implicit>");
         }
+        verify();
         tearDown();
     }
 

@@ -15,6 +15,7 @@
 #include "io/OutputStream.h"
 #include "io/InputStream.h"
 #include "core/Verification.h"
+#include "core/TransactionLog.h"
 
 namespace dag
 {
@@ -55,6 +56,8 @@ namespace dag
             return dagbase::Status{dagbase::Status::STATUS_OK};
         case COMMAND_CREATE_NODE:
         {
+            log.addArgument(nodeClass);
+            log.addArgument(nodeName);
             return nodeEditor()->createNode(nodeClass, nodeName);
         }
         case COMMAND_CONNECT:
@@ -210,6 +213,46 @@ namespace dag
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
+    }
+
+    void NodeEditorCommand::dispatch(dagbase::CommandSystem &cmdSys, std::uint32_t opcode, dagbase::Lua &lua)
+    {
+        dagbase::Status status{dagbase::Status::STATUS_UNKNOWN};
+
+        switch (opcode)
+        {
+            case COMMAND_CREATE_NODE:
+            {
+                if (lua.top()<3)
+                {
+                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get()));
+                }
+
+                std::string nodeClass;
+                std::string nodeName;
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    nodeClass = arg1.asString();
+                }
+
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    nodeName = arg2.asString();
+                }
+
+                createNode(cmdSys, nodeClass, nodeName);
+
+                break;
+            }
+            default:
+                lua.raiseError(dagbase::Lua::InvalidArgument) << "Unknown opcode: " << opcode;
+                break;
+        }
     }
 
     dagbase::Status createNode(dagbase::CommandSystem &cmdSys, const std::string &nodeClass,

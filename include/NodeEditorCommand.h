@@ -169,6 +169,8 @@ namespace dag
         {
             return _decoratee;
         }
+
+        static void dispatch(dagbase::CommandSystem& cmdSys, std::uint32_t opcode, dagbase::Lua& lua);
     public:
         Command cmd{COMMAND_UNKNOWN};
         using NodeIDArray = std::vector<dagbase::NodeID>;
