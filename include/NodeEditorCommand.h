@@ -38,8 +38,6 @@ namespace dag
             COMMAND_BROWSE_DOWN,
             COMMAND_BROWSE_UP,
             COMMAND_SET_POSITION,
-            COMMAND_SAVE,
-            COMMAND_LOAD,
             COMMAND_SERIALISE,
             COMMAND_DESERIALISE,
             COMMAND_TOPO_SORT,
@@ -100,8 +98,6 @@ namespace dag
                 ENUM_NAME(COMMAND_BROWSE_DOWN)
                 ENUM_NAME(COMMAND_BROWSE_UP)
                 ENUM_NAME(COMMAND_SET_POSITION)
-                ENUM_NAME(COMMAND_SAVE)
-                ENUM_NAME(COMMAND_LOAD)
                 ENUM_NAME(COMMAND_SERIALISE)
                 ENUM_NAME(COMMAND_DESERIALISE)
                 ENUM_NAME(COMMAND_TOPO_SORT)
@@ -136,8 +132,6 @@ namespace dag
             TEST_ENUM(COMMAND_BROWSE_DOWN, str)
             TEST_ENUM(COMMAND_BROWSE_UP, str)
             TEST_ENUM(COMMAND_SET_POSITION, str)
-            TEST_ENUM(COMMAND_SAVE, str)
-            TEST_ENUM(COMMAND_LOAD, str)
             TEST_ENUM(COMMAND_SERIALISE, str)
             TEST_ENUM(COMMAND_DESERIALISE, str)
             TEST_ENUM(COMMAND_TOPO_SORT, str)
@@ -153,7 +147,6 @@ namespace dag
 
             return COMMAND_UNKNOWN;
         }
-
 
         NodeEditorCommand* clone() const override
         {

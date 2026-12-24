@@ -72,10 +72,12 @@ namespace dag
         {
             dag::SelectionInterface::Cont a;
 
+            log.addArgument(dagbase::Variant(std::uint32_t(selectionMode)));
             for (auto id : selection)
             {
                 if (auto node = nodeEditor()->activeGraph()->node(id); node)
                 {
+                    log.addArgument(dagbase::Variant(std::uint32_t(id)));
                     a.emplace(node);
                 }
             }
@@ -136,6 +138,8 @@ namespace dag
             {
                 return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
             }
+            log.addArgument(dagbase::Variant(std::uint32_t(serialiseFormat)));
+            log.addArgument(filename);
             dagbase::Lua lua;
             auto actualStatus = nodeEditor()->serialise(serialiseFormat,*ostr, lua);
             delete ostr;
@@ -152,6 +156,8 @@ namespace dag
 
             if (!istr)
                 return dagbase::Status{dagbase::Status::STATUS_INTERNAL_ERROR};
+            log.addArgument(dagbase::Variant(std::uint32_t(serialiseFormat)));
+            log.addArgument(filename);
             auto actualStatus =  nodeEditor()->deserialise(serialiseFormat, *istr, lua);
             delete istr;
             delete backingStore;
@@ -187,10 +193,12 @@ namespace dag
         }
         case COMMAND_LOAD_SCRIPTS:
         {
+            log.addArgument(filename);
             return nodeEditor()->loadScripts(filename);
         }
         case COMMAND_ATTACH_SCRIPT:
         {
+            log.addArgument(funcName);
             return nodeEditor()->attachScript(funcName);
         }
         default:
@@ -231,6 +239,126 @@ namespace dag
                 }
 
                 createNode(cmdSys, nodeClass, nodeName);
+
+                break;
+            }
+            case COMMAND_SELECT:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected >= 2 arguments, got %d", lua_gettop(lua.get()));
+                }
+
+                NodeEditorLive::SelectionMode mode{NodeEditorLive::SELECTION_UNKNOWN};
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    mode = static_cast<NodeEditorLive::SelectionMode>(arg1.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+                NodeIDArray selectedNodes;
+                // dagbase::printStack(lua.get());
+                // The CommandSystem is the last item on the stack, so we want to stop before we get to it.
+                for (int i=3; i<lua.top(); ++i)
+                {
+                    dagbase::Variant argN;
+                    argN.fromLua(lua, i);
+                    selectedNodes.emplace_back(argN.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+                select(cmdSys, mode, selectedNodes);
+
+                break;
+            }
+            case COMMAND_SERIALISE:
+            {
+                if (lua.top()<3)
+                {
+                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get()));
+                }
+
+                NodeEditorLive::SerialiseFormat format{NodeEditorLive::SERIALISE_UNKNOWN};
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    format = static_cast<NodeEditorLive::SerialiseFormat>(arg1.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+                std::string filename;
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    filename = arg2.asString();
+                }
+                serialise(cmdSys, filename, format);
+                break;
+            }
+            case COMMAND_DESERIALISE:
+            {
+                if (lua.top()<3)
+                {
+                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get()));
+                }
+
+                NodeEditorLive::SerialiseFormat format{NodeEditorLive::SERIALISE_UNKNOWN};
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    format = static_cast<NodeEditorLive::SerialiseFormat>(arg1.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+                std::string filename;
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    filename = arg2.asString();
+                }
+                deserialise(cmdSys, filename, format);
+                break;
+            }
+            case COMMAND_EVALUATE_GRAPH:
+            {
+                evaluateGraph(cmdSys);
+                break;
+            }
+            case COMMAND_LOAD_SCRIPTS:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get()));
+                }
+
+                std::string filename;
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    filename = arg1.asString();
+                }
+
+                loadScripts(cmdSys, filename);
+
+                break;
+            }
+            case COMMAND_ATTACH_SCRIPT:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get()));
+                }
+
+                std::string funcName;
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    funcName = arg1.asString();
+                }
+
+                attachScript(cmdSys, funcName);
 
                 break;
             }
@@ -486,29 +614,6 @@ namespace dag
             cmd->position[0] = position[0];
             cmd->position[1] = position[1];
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_SET_POSITION, cmd);
-        }
-
-        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
-    }
-
-    dagbase::Status save(dagbase::CommandSystem &cmdSys)
-    {
-        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SAVE)); cmd)
-        {
-            auto status = cmdSys.makeItSo(NodeEditorCommand::COMMAND_SAVE, cmd);
-
-            return status;
-        }
-
-        return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
-    }
-
-    dagbase::Status load(dagbase::CommandSystem &cmdSys, const std::string &filename)
-    {
-        if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_LOAD)); cmd)
-        {
-            cmd->filename = filename;
-            return cmdSys.makeItSo(NodeEditorCommand::COMMAND_LOAD, cmd);
         }
 
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};

@@ -652,11 +652,6 @@ struct NodeEditorLiveScriptItem
             dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
 
             break;
-        case dag::NodeEditorCommand::COMMAND_SAVE:
-            break;
-        case dag::NodeEditorCommand::COMMAND_LOAD:
-            dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            break;
         case dag::NodeEditorCommand::COMMAND_SERIALISE:
             dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
             dagbase::ConfigurationElement::readConfig<dag::NodeEditorLive::SerialiseFormat>(config, "serialiseFormat", &dag::NodeEditorLive::parseSerialiseFormat, &serialiseFormat);
@@ -743,16 +738,6 @@ struct NodeEditorLiveScriptItem
                 //         return true;
                 //         });
                 // }
-
-                std::pmr::vector<dagbase::Variant> args;
-                dagbase::Value a(std::make_shared<std::vector<dagbase::Value>>());
-                for (auto id : selection)
-                {
-                    a.push_back(id);
-                }
-                args.emplace_back(a);
-
-                args.emplace_back(dagbase::Variant(selectionMode));
                 dag::select(cmdSys, selectionMode, selection);
                 break;
             }
@@ -807,13 +792,6 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig(config, "x", &position[0]);
             // dagbase::ConfigurationElement::readConfig(config, "y", &position[1]);
             dag::setNodePosition(cmdSys, nodeId, position);
-            break;
-        case dag::NodeEditorCommand::COMMAND_SAVE:
-            dag::save(cmdSys);
-            break;
-        case dag::NodeEditorCommand::COMMAND_LOAD:
-            // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
-            dag::load(cmdSys, filename);
             break;
         case dag::NodeEditorCommand::COMMAND_SERIALISE:
             // dagbase::ConfigurationElement::readConfig(config, "filename", &filename);
@@ -999,8 +977,6 @@ public:
         registerCommand(dag::NodeEditorCommand::COMMAND_BROWSE_DOWN);
         registerCommand(dag::NodeEditorCommand::COMMAND_BROWSE_UP);
         registerCommand(dag::NodeEditorCommand::COMMAND_SET_POSITION);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SAVE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_LOAD);
         registerCommand(dag::NodeEditorCommand::COMMAND_SERIALISE);
         registerCommand(dag::NodeEditorCommand::COMMAND_DESERIALISE);
         registerCommand(dag::NodeEditorCommand::COMMAND_TOPO_SORT);
