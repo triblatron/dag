@@ -48,8 +48,6 @@ namespace dag
             COMMAND_EVALUATE_GRAPH,
             COMMAND_LOAD_SCRIPTS,
             COMMAND_ATTACH_SCRIPT,
-            COMMAND_RECORD,
-            COMMAND_PLAYBACK
         };
 
     public:
@@ -108,8 +106,6 @@ namespace dag
                 ENUM_NAME(COMMAND_EVALUATE_GRAPH)
                 ENUM_NAME(COMMAND_LOAD_SCRIPTS)
                 ENUM_NAME(COMMAND_ATTACH_SCRIPT)
-                ENUM_NAME(COMMAND_RECORD)
-                ENUM_NAME(COMMAND_PLAYBACK)
             }
 
             return "<error>";
@@ -142,8 +138,6 @@ namespace dag
             TEST_ENUM(COMMAND_EVALUATE_GRAPH, str)
             TEST_ENUM(COMMAND_LOAD_SCRIPTS, str)
             TEST_ENUM(COMMAND_ATTACH_SCRIPT, str)
-            TEST_ENUM(COMMAND_RECORD, str)
-            TEST_ENUM(COMMAND_PLAYBACK, str)
 
             return COMMAND_UNKNOWN;
         }
@@ -201,7 +195,7 @@ namespace dag
 
     dagbase::Status DAG_API createNode(dagbase::CommandSystem& cmdSys, const std::string& nodeClass, const std::string& nodeName);
     dagbase::Status DAG_API connect(dagbase::CommandSystem& cmdSys, dagbase::PortID fromPort, dagbase::PortID toPort);
-    dagbase::Status DAG_API disconnect(dagbase::CommandSystem& cmdSys, dagbase::SignalPathID signalPath, dagbase::PortID fromPort, dagbase::PortID toPort);
+    dagbase::Status DAG_API disconnect(dagbase::CommandSystem& cmdSys, dagbase::SignalPathID signalPath);
     dagbase::Status DAG_API select(dagbase::CommandSystem& cmdSys, dag::NodeEditorInterface::SelectionMode mode, const dag::NodeIDArray & selection);
     dagbase::Status DAG_API loadScripts(dagbase::CommandSystem& cmdSys, const std::string& filename);
     dagbase::Status DAG_API attachScript(dagbase::CommandSystem& cmdSys, const std::string& funcName);
@@ -220,7 +214,7 @@ namespace dag
     dagbase::Status DAG_API deleteNode(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId);
     dagbase::Status DAG_API browseDown(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API browseUp(dagbase::CommandSystem& cmdSys);
-    dagbase::Status DAG_API copyNode(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId);
+    dagbase::Status DAG_API copyNode(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API setNodePosition(dagbase::CommandSystem& cmdSys, dagbase::NodeID nodeId, float position[2]);
     dagbase::Status DAG_API save(dagbase::CommandSystem& cmdSys);
     dagbase::Status DAG_API load(dagbase::CommandSystem& cmdSys, const std::string& filename);

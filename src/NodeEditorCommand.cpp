@@ -62,10 +62,13 @@ namespace dag
         }
         case COMMAND_CONNECT:
         {
+            log.addArgument(fromPort);
+            log.addArgument(toPort);
             return nodeEditor()->connect(fromPort, toPort);
         }
         case COMMAND_DISCONNECT:
         {
+            log.addArgument(signalPath);
             return nodeEditor()->disconnect(signalPath);
         }
         case COMMAND_SELECT:
@@ -90,10 +93,15 @@ namespace dag
         }
         case COMMAND_SET_ACTIVE_GRAPH:
         {
+            for (auto p : graphChildPath)
+            {
+                log.addArgument(dagbase::Variant(p));
+            }
             return nodeEditor()->setActiveGraph(graphChildPath);
         }
         case COMMAND_DELETE_NODE:
         {
+            log.addArgument(nodeId);
             return nodeEditor()->deleteNode(nodeId);
         }
         case COMMAND_COPY_NODE:
@@ -120,6 +128,9 @@ namespace dag
         }
         case COMMAND_SET_POSITION:
         {
+            log.addArgument(nodeId);
+            log.addArgument(dagbase::Variant(dagbase::Value(position[0])));
+            log.addArgument(dagbase::Variant(dagbase::Value(position[1])));
             auto node = nodeEditor()->activeGraph()->node(nodeId);
             if (node)
             {
@@ -171,10 +182,16 @@ namespace dag
         }
         case COMMAND_ADD_PORT:
         {
+            log.addArgument(nodeId);
+            log.addArgument(portName);
+            log.addArgument(dagbase::Variant(std::uint32_t(portDirection)));
+            log.addArgument(dagbase::Variant(std::uint32_t(portFlags)));
+            log.addArgument(portValue);
             return nodeEditor()->addPort(nodeId, portName, portDirection, portFlags, dagbase::Value(portValue.as<dagbase::Value>().value()));
         }
         case COMMAND_DELETE_PORT:
         {
+            log.addArgument(portId);
             return nodeEditor()->deletePort(portId);
         }
         case COMMAND_SET_PORT_VALUE:
@@ -186,6 +203,8 @@ namespace dag
         }
         case COMMAND_SET_NODE_ACTIVE:
         {
+            log.addArgument(nodeId);
+            log.addArgument(dagbase::Variant(std::uint32_t(active)));
             return nodeEditor()->setNodeActive(nodeId, active);
         }
         case COMMAND_EVALUATE_GRAPH:
@@ -247,6 +266,52 @@ namespace dag
 
                 break;
             }
+            case COMMAND_CONNECT:
+            {
+                if (lua.top()<3)
+                {
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::PortID fromPort, toPort;
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    fromPort = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    toPort = arg2.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+
+                connect(cmdSys, fromPort, toPort);
+                break;
+            }
+            case COMMAND_DISCONNECT:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected >= 1 arguments, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::SignalPathID signalPath;
+
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    signalPath = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+
+                disconnect(cmdSys, signalPath);
+
+                break;
+            }
             case COMMAND_SELECT:
             {
                 if (lua.top()<2)
@@ -272,6 +337,53 @@ namespace dag
                 }
                 select(cmdSys, mode, selectedNodes);
 
+                break;
+            }
+            case COMMAND_CREATE_CHILD:
+            {
+                createChild(cmdSys);
+                break;
+            }
+            case COMMAND_SET_ACTIVE_GRAPH:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 1 argument, got %d", lua_gettop(lua.get())-1);
+                }
+
+                NodeEditorLive::GraphChildPath path;
+
+                for (int i=2; i<lua.top(); ++i)
+                {
+                    dagbase::Variant argN;
+                    argN.fromLua(lua, i);
+                    if (argN.has_value())
+                    {
+                        path.emplace_back(argN.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                    }
+                }
+                setActiveGraph(cmdSys, path);
+                break;
+            }
+            case COMMAND_DELETE_NODE:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 1 argument, got %d", lua_gettop(lua.get())-1);
+                }
+                dagbase::NodeID nodeId;
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    nodeId = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+                deleteNode(cmdSys, nodeId);
+                break;
+            }
+            case COMMAND_COPY_NODE:
+            {
+                copyNode(cmdSys);
                 break;
             }
             case COMMAND_COMPARE_NODES:
@@ -315,11 +427,53 @@ namespace dag
 
                 break;
             }
+            case COMMAND_BROWSE_DOWN:
+            {
+                browseDown(cmdSys);
+                break;
+            }
+            case COMMAND_BROWSE_UP:
+            {
+                browseUp(cmdSys);
+                break;
+            }
+            case COMMAND_SET_POSITION:
+            {
+                if (lua.top()<4)
+                {
+                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::NodeID nodeId;
+                float position[2]{};
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    nodeId = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    auto value = arg2.as<dagbase::Value>();
+                    position[0] = std::get<float>(value.value());
+                }
+                dagbase::Variant arg3;
+                arg3.fromLua(lua, 4);
+                if (arg3.has_value())
+                {
+                    auto value = arg3.as<dagbase::Value>();
+                    position[1] = std::get<float>(value.value());
+                }
+                setNodePosition(cmdSys,nodeId,position);
+                break;
+            }
             case COMMAND_SERIALISE:
             {
                 if (lua.top()<3)
                 {
-                    luaL_error(lua.get(), "Expected 3 arguments, got %d", lua_gettop(lua.get()));
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get())-1);
                 }
 
                 NodeEditorLive::SerialiseFormat format{NodeEditorLive::SERIALISE_UNKNOWN};
@@ -363,6 +517,74 @@ namespace dag
                 deserialise(cmdSys, filename, format);
                 break;
             }
+            case COMMAND_TOPO_SORT:
+            {
+                dagbase::NodeArray order, cycle;
+                topoSort(cmdSys, order, cycle);
+                break;
+            }
+            case COMMAND_ADD_PORT:
+            {
+                if (lua.top()<6)
+                {
+                    luaL_error(lua.get(), "Expected 5 arguments, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::NodeID nodeId;
+                std::string portName;
+                dagbase::PortDirection::Direction portDirection{dagbase::PortDirection::DIR_UNKNOWN};
+                dagbase::Port::PortFlags portFlags{dagbase::Port::FLAGS_NONE};
+                dagbase::Variant portValue;
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    nodeId = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    portName = arg2.asString();
+                }
+                dagbase::Variant arg3;
+                arg3.fromLua(lua, 4);
+                if (arg3.has_value())
+                {
+                    portDirection = static_cast<dagbase::PortDirection::Direction>(arg3.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+                dagbase::Variant arg4;
+                arg4.fromLua(lua, 5);
+                if (arg4.has_value())
+                {
+                    portFlags = static_cast<dagbase::Port::PortFlags>(arg4.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+
+                portValue.fromLua(lua, 6);
+
+                addPort(cmdSys, nodeId, portName, portDirection, portFlags, portValue);
+
+                break;
+            }
+            case COMMAND_DELETE_PORT:
+            {
+                if (lua.top()<2)
+                {
+                    luaL_error(lua.get(), "Expected 1 argument, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::PortID portId;
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    portId = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+
+                deletePort(cmdSys, portId);
+
+                break;
+            }
             case COMMAND_SET_PORT_VALUE:
             {
                 if (lua.top()<3)
@@ -387,6 +609,32 @@ namespace dag
                     luaL_error(lua.get(), "Expected a Variant for argument 2");
                 }
                 setPortValue(cmdSys, portId, arg2);
+
+                break;
+            }
+            case COMMAND_SET_NODE_ACTIVE:
+            {
+                if (lua.top()<3)
+                {
+                    luaL_error(lua.get(), "Expected 2 arguments, got %d", lua_gettop(lua.get())-1);
+                }
+
+                dagbase::NodeID nodeId;
+                dagbase::Variant arg1;
+                arg1.fromLua(lua, 2);
+                if (arg1.has_value())
+                {
+                    nodeId = arg1.cast(dagbase::Variant::TYPE_UINT).asUint32();
+                }
+                dagbase::Node::Active active{dagbase::Node::ACTIVE_ON};
+                dagbase::Variant arg2;
+                arg2.fromLua(lua, 3);
+                if (arg2.has_value())
+                {
+                    active = static_cast<dagbase::Node::Active>(arg2.cast(dagbase::Variant::TYPE_UINT).asUint32());
+                }
+
+                setNodeActive(cmdSys, nodeId, active);
 
                 break;
             }
@@ -468,15 +716,12 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
     }
 
-    dagbase::Status disconnect(dagbase::CommandSystem &cmdSys, dagbase::SignalPathID signalPath,
-        dagbase::PortID fromPort, dagbase::PortID toPort)
+    dagbase::Status disconnect(dagbase::CommandSystem &cmdSys, dagbase::SignalPathID signalPath)
     {
         auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_DISCONNECT));
         if (cmd)
         {
             cmd->signalPath = signalPath;
-            cmd->fromPort = fromPort;
-            cmd->toPort = toPort;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_DISCONNECT, cmd);
         }
 
@@ -668,11 +913,10 @@ namespace dag
         return dagbase::Status{dagbase::Status::STATUS_UNKNOWN_OPCODE};
     }
 
-    dagbase::Status copyNode(dagbase::CommandSystem &cmdSys, dagbase::NodeID nodeId)
+    dagbase::Status copyNode(dagbase::CommandSystem &cmdSys)
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_COPY_NODE)); cmd)
         {
-            cmd->nodeId = nodeId;
             return cmdSys.makeItSo(NodeEditorCommand::COMMAND_COPY_NODE, cmd);
         }
 

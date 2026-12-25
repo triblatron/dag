@@ -4,6 +4,7 @@ root=
 	{
         {
 			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="etc/tests/NodeEditorLive/ChildNode.txt",
 			assertions=
 			{

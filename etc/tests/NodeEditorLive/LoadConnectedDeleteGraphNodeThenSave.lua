@@ -4,6 +4,7 @@ root=
 	{
 		{
 			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="etc/tests/NodeEditorLive/ChildNode.txt",
 			assertions=
 			{
@@ -83,6 +84,7 @@ root=
 		},
 		{
 			cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="scratch/LoadConnectedDeleteGraphNodeThenSave.txt",
 		},
 	}

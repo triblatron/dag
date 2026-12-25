@@ -9,7 +9,7 @@ root=
 				{
 					commandIndex=0,
 					name="filename",
-					value="etc/tests/Graph/connectednodes.lua",
+					value="etc/tests/NodeEditorLive/ConnectedNodes.txt",
 				},
 			},
 			assertions=
@@ -28,7 +28,7 @@ root=
 				{
 					commandIndex=0,
 					name="filename",
-					value="etc/tests/Graph/connectednestedchildgraph.lua",
+					value="etc/tests/NodeEditorLive/ConnectedNestedChildGraph.txt",
 				},
 			},
 			assertions=
@@ -36,7 +36,7 @@ root=
 				{
 					commandIndex=1,
 					assertionIndex=0,
-					value=1,
+					value=3,
 				},
 			},
 		},
@@ -44,11 +44,12 @@ root=
 	items=
 	{
 		{
-			cmd="COMMAND_LOAD",
+			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="",
 		},
 		{
-			cmd="COMMAND_SAVE",
+			cmd="COMMAND_NOP",
 			assertions=
 			{
 				{

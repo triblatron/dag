@@ -31,6 +31,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test1",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",

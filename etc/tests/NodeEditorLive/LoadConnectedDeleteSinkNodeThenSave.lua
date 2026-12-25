@@ -4,6 +4,7 @@ root=
 	{
 		{
 			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="etc/tests/NodeEditorLive/ChildNode.txt",
 			assertions=
 			{
@@ -44,10 +45,6 @@ root=
 					typeIndex="TYPE_UINT",
 					op="RELOP_EQ",
 				},
-                {
-                    path="graph.nodes[2].class",
-                    value="BarTyped",                    
-                },
 				{
 					path="graph.numPorts",
 					value=1,
@@ -67,9 +64,20 @@ root=
 					op="RELOP_EQ",
 				},
 			},
+			existing=
+			{
+				{
+					class="Port",
+					properties=
+					{
+						parentClass="BarTyped",
+					},
+				},
+			},
 		},
 		{
 			cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="scratch/LoadConnectedDeleteSinkNodeThenSave.txt",
 		},
 	}

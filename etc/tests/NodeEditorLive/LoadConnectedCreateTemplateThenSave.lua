@@ -4,6 +4,7 @@ root=
 	{
 		{
 			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="etc/tests/NodeEditorLive/ChildNode.txt",
 		},
 		{
@@ -150,6 +151,7 @@ root=
         },
 		{
 			cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",			
 			filename="scratch/LoadConnectedCreateTemplateThenSave.txt",
 		},        
 	}

@@ -78,6 +78,7 @@ root=
 		},
 		{
 			cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
             filename="scratch/SaveGraphNodeSimple.txt",
 			status=
 			{
@@ -109,6 +110,7 @@ root=
 		},
 		{
 			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="scratch/SaveGraphNodeSimple.txt",
 		},
 	}

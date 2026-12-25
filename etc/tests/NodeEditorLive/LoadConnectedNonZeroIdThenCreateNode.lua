@@ -9,7 +9,7 @@ root=
 				{
 					commandIndex=0,
 					name="filename",
-					value="etc/tests/Graph/connectednodesnonzeroid.lua",
+					value="etc/tests/NodeEditorLive/ConnectedNodesNonZeroId.txt",
 				},
 				{
 					commandIndex=2,
@@ -45,11 +45,12 @@ root=
 	items=
 	{
 		{
-			cmd="COMMAND_LOAD",
+			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="",
 		},
 		{
-			cmd="COMMAND_SAVE",
+			cmd="COMMAND_NOP",
 			assertions=
 			{
 				{
@@ -89,18 +90,18 @@ root=
 					op="RELOP_EQ",
 				},
 				{
-					path="activeGraph.ports[3].parentClass",
+					path="activeGraph.ports[4].parentClass",
 					value="",
 					op="RELOP_EQ",
 				},
 				{
-					path="activeGraph.signalPaths[1].fromPort",
-					value=2,
+					path="activeGraph.signalPaths[0].fromPort",
+					value=3,
 					op="RELOP_EQ",
 				},
 				{
-					path="activeGraph.signalPaths[1].toPort",
-					value=1,
+					path="activeGraph.signalPaths[0].toPort",
+					value=2,
 					op="RELOP_EQ",
 				},
 			}
@@ -125,45 +126,58 @@ root=
 		},
 		{
 			cmd="COMMAND_CONNECT",
-			fromPort=5,
-			toPort=7,
+			fromPort=6,
+			toPort=8,
 			status=
 			{
 				statusCode="STATUS_OK",
 				resultType="RESULT_SIGNAL_PATH_ID",
-				signalPathID=2,
+				signalPathID=1,
+			},
+			existing=
+			{
+				{
+					class="Port",
+					properties=
+					{
+						parentClass="MathsNode",
+						numOutgoingConnections=1,
+					},
+				},
+				{
+					class="Port",
+					properties=
+					{
+						parentClass="GroupTyped",
+						numIncomingConnections=1,
+					},
+				},
+				{
+					class="SignalPath",
+					from=
+					{
+						parentClass="MathsNode",
+					},
+					to=
+					{
+						parentClass="GroupTyped",
+					},
+				},
 			},
 			assertions=
 			{
-				{
-					path="graph.ports[5].numOutgoingConnections",
-					value=1,
-					typeIndex="TYPE_UINT",
-					op="RELOP_EQ",
-				},
-				{
-					path="graph.ports[7].numIncomingConnections",
-					value=1,
-					typeIndex="TYPE_UINT",
-					op="RELOP_EQ",
-				},
                 {
                     path="activeGraph.numSignalPaths",
                     value=2,
                     typeIndex="TYPE_UINT",
                     op="RELOP_EQ",
                 },
-				{
-					path="activeGraph.signalPaths[2].fromPort",
-					value=5,
-					op="RELOP_EQ",
-				},
-				{
-					path="activeGraph.signalPaths[2].toPort",
-					value=7,
-					op="RELOP_EQ",
-				},
 			},
+		},
+		{
+			cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
+			filename="scratch/LoadConnectedNonZeroIdThenCreateNode.txt",
 		},
 	},
 }

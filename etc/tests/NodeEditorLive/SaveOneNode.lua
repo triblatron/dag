@@ -124,15 +124,14 @@ root=
 			x=100.0,
 			y=200.0,
 		},
-		{
-			cmd="COMMAND_SAVE",
-		},
         {
             cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
             filename="scratch/SaveOneNode.txt",
         },
         {
 			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
 			filename="scratch/SaveOneNode.txt",
 			assertions=
 			{

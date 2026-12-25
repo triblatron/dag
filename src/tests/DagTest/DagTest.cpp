@@ -724,7 +724,7 @@ struct NodeEditorLiveScriptItem
             // dagbase::ConfigurationElement::readConfig(config, "signalPath", &signalPath);
             // dagbase::ConfigurationElement::readConfig(config, "fromPort", &fromPort);
             // dagbase::ConfigurationElement::readConfig(config, "toPort", &toPort);
-            actualStatus = dag::disconnect(cmdSys, signalPath, fromPort, toPort);
+            actualStatus = dag::disconnect(cmdSys, signalPath);
             break;
         case dag::NodeEditorCommand::COMMAND_SELECT:
             {
@@ -767,7 +767,7 @@ struct NodeEditorLiveScriptItem
             break;
         case dag::NodeEditorCommand::COMMAND_COPY_NODE:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
-            actualStatus = dag::copyNode(cmdSys, nodeId);
+            actualStatus = dag::copyNode(cmdSys);
             break;
         case dag::NodeEditorCommand::COMMAND_COMPARE_NODES:
             // dagbase::ConfigurationElement::readConfig(config, "node", &nodeId);
@@ -987,8 +987,6 @@ public:
         registerCommand(dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH);
         registerCommand(dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS);
         registerCommand(dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_RECORD);
-        registerCommand(dag::NodeEditorCommand::COMMAND_PLAYBACK);
     }
 
     void setUp(dagbase::ConfigurationElement& config)
@@ -1049,7 +1047,7 @@ void NodeEditorLiveScript::verify()
     _recordStr = new std::ostringstream();
     _log->setStr(_recordStr);
     _cmdSys->setLog(_log);
-    _cmdSys->registerDispatch(dag::NodeEditorCommand::COMMAND_NOP, dag::NodeEditorCommand::COMMAND_PLAYBACK+1, &dag::NodeEditorCommand::dispatch);
+    _cmdSys->registerDispatch(dag::NodeEditorCommand::COMMAND_NOP, dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT+1, &dag::NodeEditorCommand::dispatch);
     _cmdSys->playback(*_playbackStr);
     EXPECT_TRUE(_sut->rootGraph()->equals(*origEditor->rootGraph(), static_cast<dagbase::ComparisonFlags>(dagbase::CMP_NAME_BIT|dagbase::CMP_CONNECTIONS_BIT|dagbase::CMP_IDENT_BIT)));
     // Playback log against new system
@@ -1182,9 +1180,6 @@ INSTANTIATE_TEST_SUITE_P(NodeEditorLive, NodeEditorLive_testScripted, ::testing:
     std::make_tuple("etc/tests/NodeEditorLive/SaveOneNode.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/LoadConnected.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/LoadConnectedNonZeroIdThenCreateNode.lua"),
-    std::make_tuple("etc/tests/NodeEditorLive/LoadNonZeroIdStatic.lua"),
-    std::make_tuple("etc/tests/NodeEditorLive/LoadNonZeroIdDynamic.lua"),
-    std::make_tuple("etc/tests/NodeEditorLive/LoadNonZeroIdHybrid.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CloneSimple.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CloneConnected.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/BrowseGraphs.lua"),

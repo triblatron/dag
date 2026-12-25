@@ -1,0 +1,102 @@
+Graph
+{
+  numNodes : 2
+  className : "FooTyped"
+  Node
+  {
+    Class
+    {
+      errod : 0
+    }
+    id : 0
+    name : "footyped1"
+    category : 2
+    flags : 0
+    x : 982
+    y : 402
+    script :     SerialId
+    {
+      id : 0
+    }
+  }
+  className : "BarTyped"
+  Node
+  {
+    Class
+    {
+      errod : 0
+    }
+    id : 1
+    name : "bartyped1"
+    category : 1
+    flags : 0
+    x : 720
+    y : 382
+    script :     SerialId
+    {
+      id : 0
+    }
+  }
+  numPorts : 2
+  Port
+  {
+    id : 0
+    name : "in1"
+    direction : 1
+    initialValue :     Value
+    {
+      type : 9
+      value : 1
+    }
+  }
+  Port
+  {
+    id : 1
+    name : "out1"
+    direction : 2
+    initialValue :     Value
+    {
+      type : 9
+      value : 1
+    }
+  }
+  numChildren : 0
+  numSignalPathPorts : 1
+  SignalPathPort
+  {
+    id : 0
+    from : 1
+    to : 0
+  }
+  numNodePorts : 2
+  NodePort
+  {
+    node : 0
+    numPorts : 1
+    port : 0
+    value :     Value
+    {
+      type : 9
+      value : 1
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+  }
+  NodePort
+  {
+    node : 1
+    numPorts : 1
+    port : 1
+    value :     Value
+    {
+      type : 9
+      value : 1
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+  }
+}

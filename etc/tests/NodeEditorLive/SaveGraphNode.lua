@@ -151,6 +151,7 @@ root=
 		},
 		{
 			cmd="COMMAND_SERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
             filename="scratch/SaveGraphNode.txt",
 			status=
 			{
