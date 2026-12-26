@@ -26,15 +26,15 @@
 #include "util/enums.h"
 #include "io/StreamFactory.h"
 #include "core/GraphNode.h"
+#include "VerificationNodeEditorLive.h"
+#include "core/CommandSystem.h"
+#include "core/TransactionLog.h"
 
 #include <iostream>
 #include <algorithm>
 #include <filesystem>
 #include <memory_resource>
-
-#include "VerificationNodeEditorLive.h"
-#include "core/CommandSystem.h"
-#include "core/TransactionLog.h"
+#include <fstream>
 
 class MemoryNodeLibraryTest : public ::testing::TestWithParam<std::tuple<const char*, const char*, size_t, const char*, dagbase::PortDirection::Direction, double>>
 {
@@ -967,30 +967,7 @@ public:
 
     void registerCommands()
     {
-        registerCommand(dag::NodeEditorCommand::COMMAND_NOP);
-        registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_NODE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_CONNECT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_DISCONNECT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SELECT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_CHILD);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SET_ACTIVE_GRAPH);
-        registerCommand(dag::NodeEditorCommand::COMMAND_DELETE_NODE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_COPY_NODE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_COMPARE_NODES);
-        registerCommand(dag::NodeEditorCommand::COMMAND_CREATE_TEMPLATE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_BROWSE_DOWN);
-        registerCommand(dag::NodeEditorCommand::COMMAND_BROWSE_UP);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SET_POSITION);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SERIALISE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_DESERIALISE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_TOPO_SORT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_ADD_PORT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_DELETE_PORT);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SET_PORT_VALUE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_SET_NODE_ACTIVE);
-        registerCommand(dag::NodeEditorCommand::COMMAND_EVALUATE_GRAPH);
-        registerCommand(dag::NodeEditorCommand::COMMAND_LOAD_SCRIPTS);
-        registerCommand(dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT);
+        dag::NodeEditorCommand::registerCommands(*_cmdSys, _sut);
     }
 
     void setUp(dagbase::ConfigurationElement& config)
@@ -1051,7 +1028,7 @@ void NodeEditorLiveScript::verify()
     _recordStr = new std::ostringstream();
     _log->setStr(_recordStr);
     _cmdSys->setLog(_log);
-    _cmdSys->registerDispatch(dag::NodeEditorCommand::COMMAND_NOP, dag::NodeEditorCommand::COMMAND_ATTACH_SCRIPT+1, &dag::NodeEditorCommand::dispatch);
+    dag::NodeEditorCommand::registerDispatch(*_cmdSys);
     _cmdSys->playback(*_playbackStr);
     EXPECT_TRUE(_sut->rootGraph()->equals(*origEditor->rootGraph(), static_cast<dagbase::ComparisonFlags>(dagbase::CMP_NAME_BIT|dagbase::CMP_CONNECTIONS_BIT|dagbase::CMP_IDENT_BIT)));
     // Playback log against new system
@@ -1905,4 +1882,44 @@ INSTANTIATE_TEST_SUITE_P(Node, Node_testComment, ::testing::Values(
     std::make_tuple("GroupTyped", dagbase::Node::ACTIVE_PASS_THROUGH, dagbase::Node::ACTIVE_PASS_THROUGH, dagbase::Class::SEVERITY_NONE, dagbase::Class::ERROR_NONE),
     std::make_tuple("FooTyped", dagbase::Node::ACTIVE_PASS_THROUGH, dagbase::Node::ACTIVE_ON, dagbase::Class::SEVERITY_WARNING, dagbase::Class::WARNING_MISMATCHED_IO),
     std::make_tuple("BarTyped", dagbase::Node::ACTIVE_PASS_THROUGH, dagbase::Node::ACTIVE_ON, dagbase::Class::SEVERITY_WARNING, dagbase::Class::WARNING_MISMATCHED_IO)
+    ));
+
+class NodeEditorLive_testReplay : public ::testing::TestWithParam<std::tuple<const char*, dagbase::NodeID, std::size_t, bool, dagbase::Value>>
+{
+
+};
+
+TEST_P(NodeEditorLive_testReplay, testExpectedResult)
+{
+    auto logFilename = std::get<0>(GetParam());
+    auto nodeId = std::get<1>(GetParam());
+    auto portIndex = std::get<2>(GetParam());
+    auto validIndex = std::get<3>(GetParam());
+    auto value = std::get<4>(GetParam());
+    dagbase::CommandSystem sut;
+    auto nodeEditor = new dag::NodeEditorLive;
+    dag::NodeEditorCommand::registerCommands(sut, nodeEditor);
+    dag::NodeEditorCommand::registerDispatch(sut);
+    auto recordStr = new std::ostringstream();
+    dagbase::TransactionLog log;
+    log.setStr(recordStr);
+    sut.setLog(&log);
+    std::ifstream logStr(logFilename);
+    sut.playback(logStr);
+    auto node = nodeEditor->activeGraph()->node(nodeId);
+    ASSERT_NE(nullptr, node);
+    ASSERT_EQ(validIndex, portIndex<node->totalPorts());
+    if (validIndex)
+    {
+        auto port = node->dynamicPort(portIndex);
+        ASSERT_NE(nullptr, port);
+        EXPECT_EQ(value, port->value());
+    }
+    delete recordStr;
+    delete nodeEditor;
+}
+
+INSTANTIATE_TEST_SUITE_P(NodeEditorLive, NodeEditorLive_testReplay, ::testing::Values(
+    std::make_tuple("etc/tests/NodeEditorLive/DeleteNestedNodeThenSelectParentGraphNode.lua", dagbase::NodeID(8), std::size_t(1), false, dagbase::Value(1.0)),
+    std::make_tuple("etc/tests/NodeEditorLive/DeleteNestedNodeThenSelectParentGraphNode.lua", dagbase::NodeID(8), std::size_t(0), true, dagbase::Value(2.0))
     ));

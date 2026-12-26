@@ -53,6 +53,12 @@ namespace dag
     public:
         explicit NodeEditorCommand(NodeEditorCommand* decoratee);
 
+        static void registerCommand(dag::NodeEditorCommand::Command cmd, dagbase::CommandSystem& cmdSys, dag::NodeEditorLive* nodeEditor);
+
+        static void registerDispatch(dagbase::CommandSystem& cmdSys);
+
+        static void registerCommands(dagbase::CommandSystem& cmdSys, dag::NodeEditorLive* nodeEditor);
+
         void setNodeEditor(dag::NodeEditorLive* nodeEditor)
         {
             _nodeEditor = nodeEditor;

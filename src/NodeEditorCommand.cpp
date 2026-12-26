@@ -26,6 +26,47 @@ namespace dag
         // Do nothing.
     }
 
+    void NodeEditorCommand::registerCommand(dag::NodeEditorCommand::Command cmd, dagbase::CommandSystem& cmdSys, dag::NodeEditorLive *nodeEditor)
+    {
+        auto command = new dag::NodeEditorCommand(nullptr);
+        command->setNodeEditor(nodeEditor);
+        command->cmd = cmd;
+        cmdSys.registerCommand(cmd, command);
+    }
+
+    void NodeEditorCommand::registerDispatch(dagbase::CommandSystem &cmdSys)
+    {
+        cmdSys.registerDispatch(COMMAND_NOP, COMMAND_ATTACH_SCRIPT+1, &dag::NodeEditorCommand::dispatch);
+    }
+
+    void NodeEditorCommand::registerCommands(dagbase::CommandSystem &cmdSys, dag::NodeEditorLive *nodeEditor)
+    {
+        registerCommand(COMMAND_NOP, cmdSys, nodeEditor);
+        registerCommand(COMMAND_CREATE_NODE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_CONNECT, cmdSys, nodeEditor);
+        registerCommand(COMMAND_DISCONNECT, cmdSys, nodeEditor);
+        registerCommand(COMMAND_SELECT, cmdSys, nodeEditor);
+        registerCommand(COMMAND_CREATE_CHILD, cmdSys, nodeEditor);
+        registerCommand(COMMAND_SET_ACTIVE_GRAPH, cmdSys, nodeEditor);
+        registerCommand(COMMAND_DELETE_NODE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_COPY_NODE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_COMPARE_NODES, cmdSys, nodeEditor);
+        registerCommand(COMMAND_CREATE_TEMPLATE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_BROWSE_DOWN, cmdSys, nodeEditor);
+        registerCommand(COMMAND_BROWSE_UP, cmdSys, nodeEditor);
+        registerCommand(COMMAND_SET_POSITION, cmdSys, nodeEditor);
+        registerCommand(COMMAND_SERIALISE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_DESERIALISE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_TOPO_SORT, cmdSys, nodeEditor);
+        registerCommand(COMMAND_ADD_PORT, cmdSys, nodeEditor);
+        registerCommand(COMMAND_DELETE_PORT, cmdSys, nodeEditor);
+        registerCommand(COMMAND_SET_PORT_VALUE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_SET_NODE_ACTIVE, cmdSys, nodeEditor);
+        registerCommand(COMMAND_EVALUATE_GRAPH, cmdSys, nodeEditor);
+        registerCommand(COMMAND_LOAD_SCRIPTS, cmdSys, nodeEditor);
+        registerCommand(COMMAND_ATTACH_SCRIPT, cmdSys, nodeEditor);
+    }
+
     void NodeEditorCommand::reset()
     {
     }
