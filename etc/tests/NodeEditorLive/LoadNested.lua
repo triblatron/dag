@@ -122,5 +122,22 @@ root=
 				},
 			},
 		},
+		{
+			cmd="COMMAND_DELETE_NODE",
+			node=0,
+			status=
+			{
+				status="STATUS_OK",
+				resultType="RESULT_NODE_ID",
+				nodeID=0,
+			},
+			assertions=
+			{
+				{
+					path="activeGraph.numNodes",
+					value=2,
+				},
+			},
+		},
 	},
 }
