@@ -13,8 +13,21 @@ root=
 				},
 				{
 					commandIndex=3,
+					name="node",
 					value=0,
 				},
+			},
+			statuses=
+			{
+				{
+					commandIndex=3,
+					status=
+					{
+						statusCode="STATUS_OK",
+						resultType="RESULT_NODE_ID",
+						nodeID=0,
+					},
+				}
 			},
 			assertions=
 			{
@@ -46,8 +59,21 @@ root=
 				},
 				{
 					commandIndex=3,
+					name="node",
 					value=7,
 				},
+			},
+			statuses=
+			{
+				{
+					commandIndex=3,
+					status=
+					{
+						statusCode="STATUS_OK",
+						resultType="RESULT_NODE_ID",
+						nodeID=7,
+					},
+				}
 			},
 			assertions=
 			{
@@ -79,8 +105,21 @@ root=
 				},
 				{
 					commandIndex=3,
+					name="node",
 					value=6,
 				},
+			},
+			statuses=
+			{
+				{
+					commandIndex=3,
+					status=
+					{
+						statusCode="STATUS_OK",
+						resultType="RESULT_NODE_ID",
+						nodeID=6,
+					},
+				}
 			},
 			assertions=
 			{
@@ -112,8 +151,21 @@ root=
 				},
 				{
 					commandIndex=3,
+					name="node",
 					value=0,
 				},
+			},
+			statuses=
+			{
+				{
+					commandIndex=3,
+					status=
+					{
+						statusCode="STATUS_OK",
+						resultType="RESULT_NODE_ID",
+						nodeID=0,
+					},
+				}
 			},
 			assertions=
 			{
@@ -145,8 +197,21 @@ root=
 				},
 				{
 					commandIndex=3,
+					name="node",
 					value=7,
 				},
+			},
+			statuses=
+			{
+				{
+					commandIndex=3,
+					status=
+					{
+						statusCode="STATUS_OK",
+						resultType="RESULT_NODE_ID",
+						nodeID=7,
+					},
+				}
 			},
 			assertions=
 			{
@@ -178,8 +243,21 @@ root=
 				},
 				{
 					commandIndex=3,
+					name="node",
 					value=6,
 				},
+			},
+			statuses=
+			{
+				{
+					commandIndex=3,
+					status=
+					{
+						statusCode="STATUS_OK",
+						resultType="RESULT_NODE_ID",
+						nodeID=6,
+					},
+				}
 			},
 			assertions=
 			{

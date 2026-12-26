@@ -533,6 +533,7 @@ struct NodeEditorLiveSub
     std::uint32_t assertionIndex{0};
     std::string name;
     dagbase::Variant value;
+    dagbase::Status status;
 
     void configure(dagbase::ConfigurationElement& config)
     {
@@ -540,6 +541,7 @@ struct NodeEditorLiveSub
         dagbase::ConfigurationElement::readConfig(config, "assertionIndex", &assertionIndex);
         dagbase::ConfigurationElement::readConfig(config, "name", &name);
         dagbase::ConfigurationElement::readConfig(config, "value", &value);
+        dagbase::ConfigurationElement::readConfig(config, "status", &status);
     }
 };
 
@@ -549,12 +551,14 @@ struct NodeEditorLiveCase
     using SubArray = std::vector<NodeEditorLiveSub>;
     SubArray subs;
     SubArray assertions;
+    SubArray statuses;
 
     void configure(dagbase::ConfigurationElement& config)
     {
         dagbase::ConfigurationElement::readConfig(config, "name", &name);
         dagbase::ConfigurationElement::readConfigVector(config, "subs", &subs);
         dagbase::ConfigurationElement::readConfigVector(config, "assertions", &assertions);
+        dagbase::ConfigurationElement::readConfigVector(config, "statuses", &statuses);
     }
 };
 
@@ -1066,6 +1070,10 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
                 item.verification->setNodeEditor(_sut);
             }
             // Make the substitutions
+            for (const auto& status : currentCase.statuses)
+            {
+                _items[status.commandIndex].verification->status = status.status;
+            }
             for (const auto& sub : currentCase.subs)
             {
                 _items[sub.commandIndex].set(sub.name, sub.value);
@@ -1073,7 +1081,7 @@ void NodeEditorLiveScript::makeItSo(dagbase::ConfigurationElement& config)
 
             for (const auto& assertion : currentCase.assertions)
             {
-                _items[assertion.commandIndex].verification->setVerificationValue(assertion.assertionIndex, assertion.value);//
+                _items[assertion.commandIndex].verification->setVerificationValue(assertion.assertionIndex, assertion.value);
             }
 
             for (auto& item : _items)
@@ -1137,6 +1145,7 @@ TEST_P(NodeEditorLive_testScripted, testExpectedValue)
 }
 
 INSTANTIATE_TEST_SUITE_P(NodeEditorLive, NodeEditorLive_testScripted, ::testing::Values(
+    std::make_tuple("etc/tests/NodeEditorLive/LoadMultipleChildren.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/LoadNested.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/LoadEmptyGraph.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CreateNode.lua"),
