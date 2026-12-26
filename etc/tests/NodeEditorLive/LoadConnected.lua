@@ -22,6 +22,25 @@ root=
 			},
 		},
 		{
+			name="Loading a child Graph",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/ChildNode.txt",
+				},
+			},
+			assertions=
+			{
+				{
+					commandIndex=1,
+					assertionIndex=0,
+					value=3,
+				},
+			},
+		},
+		{
 			name="Loading a set of nested connected Nodes",
 			subs=
 			{
