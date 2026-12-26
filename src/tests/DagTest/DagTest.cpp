@@ -867,7 +867,7 @@ struct NodeEditorLiveScriptItem
 
         if (verification)
         {
-            verification->makeItSo(opcode, actualStatus, dag::NodeEditorCommand::commandToString(opcode));
+            verification->makeItSo(opcode, actualStatus, caseName + " " + dag::NodeEditorCommand::commandToString(opcode));
         }
         done = true;
     }
@@ -1362,7 +1362,11 @@ struct SignalPathScriptItem
 
         for (const auto& a : assertions)
         {
-            a.makeItSo(sut, result, caseName + ':' + commandToString(cmd));
+            a.makeItSo(sut, result, caseName + ':' + commandToString(cmd));\
+
+
+
+
         }
     }
 

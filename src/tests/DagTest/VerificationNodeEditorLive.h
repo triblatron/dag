@@ -239,7 +239,7 @@ public:
 
     dagbase::Status makeItSo(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg);
 
-    void verify(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus);
+    void verify(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg);
 private:
     std::string _caseName;
     std::string _str;

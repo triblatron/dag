@@ -3,13 +3,17 @@ root=
 	cases=
 	{
 		{
-			name="Loading a set of nested Nodes",
+			name="Loading a set of nested Nodes, delete Internal",
 			subs=
 			{
 				{
 					commandIndex=0,
 					name="filename",
 					value="etc/tests/NodeEditorLive/NestedChildGraph.txt",
+				},
+				{
+					commandIndex=3,
+					value=0,
 				},
 			},
 			assertions=
@@ -32,13 +36,149 @@ root=
 			},
 		},
 		{
-			name="Loading a set of nested connected Nodes",
+			name="Loading a set of nested Nodes, delete Sink",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/NestedChildGraph.txt",
+				},
+				{
+					commandIndex=3,
+					value=7,
+				},
+			},
+			assertions=
+			{
+				{
+					commandIndex=1,
+					assertionIndex=0,
+					value=3,
+				},
+				{
+					commandIndex=1,
+					assertionIndex=1,
+					value=2,
+				},
+				{
+					commandIndex=2,
+					assertionIndex=1,
+					value=0,
+				},
+			},
+		},
+		{
+			name="Loading a set of nested Nodes, delete Source",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/NestedChildGraph.txt",
+				},
+				{
+					commandIndex=3,
+					value=6,
+				},
+			},
+			assertions=
+			{
+				{
+					commandIndex=1,
+					assertionIndex=0,
+					value=3,
+				},
+				{
+					commandIndex=1,
+					assertionIndex=1,
+					value=2,
+				},
+				{
+					commandIndex=2,
+					assertionIndex=1,
+					value=0,
+				},
+			},
+		},
+		{
+			name="Loading a set of nested connected Nodes, delete Internal",
 			subs=
 			{
 				{
 					commandIndex=0,
 					name="filename",
 					value="etc/tests/NodeEditorLive/ConnectedNestedChildGraph.txt",
+				},
+				{
+					commandIndex=3,
+					value=0,
+				},
+			},
+			assertions=
+			{
+				{
+					commandIndex=1,
+					assertionIndex=0,
+					value=3,
+				},
+				{
+					commandIndex=1,
+					assertionIndex=1,
+					value=2,
+				},
+				{
+					commandIndex=2,
+					assertionIndex=1,
+					value=2,
+				},
+			},
+		},
+		{
+			name="Loading a set of nested connected Nodes, delete Sink",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/ConnectedNestedChildGraph.txt",
+				},
+				{
+					commandIndex=3,
+					value=7,
+				},
+			},
+			assertions=
+			{
+				{
+					commandIndex=1,
+					assertionIndex=0,
+					value=3,
+				},
+				{
+					commandIndex=1,
+					assertionIndex=1,
+					value=2,
+				},
+				{
+					commandIndex=2,
+					assertionIndex=1,
+					value=2,
+				},
+			},
+		},
+		{
+			name="Loading a set of nested connected Nodes, delete Source",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/ConnectedNestedChildGraph.txt",
+				},
+				{
+					commandIndex=3,
+					value=6,
 				},
 			},
 			assertions=

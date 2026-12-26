@@ -42,7 +42,7 @@ void VerificationNodeEditorLive::configure(dagbase::ConfigurationElement &config
 
 dagbase::Status VerificationNodeEditorLive::makeItSo(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg)
 {
-    verify(cmd, actualStatus);
+    verify(cmd, actualStatus, msg);
 
     for (const auto& a : existing)
     {
@@ -56,7 +56,7 @@ dagbase::Status VerificationNodeEditorLive::makeItSo(dag::NodeEditorCommand::Com
     return actualStatus;
 }
 
-void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus)
+void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dagbase::Status actualStatus, const std::string& msg)
 {
     switch (cmd)
     {
@@ -232,10 +232,10 @@ void VerificationNodeEditorLive::verify(dag::NodeEditorCommand::Command cmd, dag
 
     for (auto a : assertions)
     {
-        a.makeItSo(*nodeEditor(), dag::NodeEditorCommand::commandToString(cmd));
+        a.makeItSo(*nodeEditor(), std::string(dag::NodeEditorCommand::commandToString(cmd)) + ':' + msg);
     }
     for (auto e : existing)
     {
-        e.makeItSo(*nodeEditor(), _caseName + ':' + description);
+        e.makeItSo(*nodeEditor(), _caseName + ':' + description + ':' + msg);
     }
 }
