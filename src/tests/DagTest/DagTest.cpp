@@ -674,7 +674,7 @@ struct NodeEditorLiveScriptItem
             dagbase::ConfigurationElement::readConfig(config, "name", &portName);
             dagbase::ConfigurationElement::readConfig<dagbase::PortDirection::Direction>(config, "direction", &dagbase::PortDirection::parseFromString, &portDirection);
             dagbase::ConfigurationElement::readConfig<dagbase::Port::PortFlags>(config, "portFlags", &dagbase::Port::parsePortFlags, &portFlags);
-            dagbase::ConfigurationElement::readConfig(config, "value", &portValue);
+            dagbase::ConfigurationElement::readConfig(config, "value", &portValue, true);
 
             break;
         case dag::NodeEditorCommand::COMMAND_DELETE_PORT:

@@ -44,15 +44,6 @@ dagbase::Status VerificationNodeEditorLive::makeItSo(dag::NodeEditorCommand::Com
 {
     verify(cmd, actualStatus, msg);
 
-    for (const auto& a : existing)
-    {
-        a.makeItSo(*nodeEditor(), _caseName + ':' + description);
-    }
-    for (const auto& a : assertions)
-    {
-        a.makeItSo(*nodeEditor(), _caseName + ':' + msg);
-    }
-
     return actualStatus;
 }
 

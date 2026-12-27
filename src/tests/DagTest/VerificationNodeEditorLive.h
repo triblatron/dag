@@ -72,7 +72,7 @@ struct ExistingNodeEditorLive
                 else if (child.name() == "value")
                 {
                     dagbase::Variant value;
-                    dagbase::ConfigurationElement::readConfig(*child.parent(), "value", &value);
+                    dagbase::ConfigurationElement::readConfig(*child.parent(), "value", &value, true);
                     properties.emplace(child.name(), value);
                 }
                 return true;
