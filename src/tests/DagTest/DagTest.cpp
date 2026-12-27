@@ -540,7 +540,7 @@ struct NodeEditorLiveSub
         dagbase::ConfigurationElement::readConfig(config, "commandIndex", &commandIndex);
         dagbase::ConfigurationElement::readConfig(config, "assertionIndex", &assertionIndex);
         dagbase::ConfigurationElement::readConfig(config, "name", &name);
-        dagbase::ConfigurationElement::readConfig(config, "value", &value);
+        dagbase::ConfigurationElement::readConfig(config, "value", &value, true);
         dagbase::ConfigurationElement::readConfig(config, "status", &status);
     }
 };
@@ -918,6 +918,24 @@ struct NodeEditorLiveScriptItem
         {
             filename = value.asString();
         }
+        else if (name == "selection")
+        {
+            if (value.index() == dagbase::Variant::TYPE_VALUE)
+            {
+                if (const auto val = value.as<dagbase::Value>(); val.type() == dagbase::Value::TYPE_VECTOR)
+                {
+                    const auto vec = std::get<dagbase::Value::TYPE_VECTOR>(val.value());
+                    selection.clear();
+                    for (const auto& id : *vec)
+                    {
+                        if (id.type() == dagbase::Value::TYPE_UINT32)
+                        {
+                            selection.emplace_back(std::get<std::uint32_t>(id.value()));
+                        }
+                    }
+                }
+            }
+        }
     }
 
 public:
@@ -1104,6 +1122,7 @@ void NodeEditorLive_testScripted::SetUp()
     auto scriptFilename = std::get<0>(GetParam());
     dagbase::Lua lua;
     _scriptConfig = dagbase::ConfigurationElement::fromFile(lua, scriptFilename);
+    ASSERT_NE(nullptr, _scriptConfig);
 }
 
 void NodeEditorLive_testScripted::TearDown()
@@ -1122,6 +1141,7 @@ TEST_P(NodeEditorLive_testScripted, testExpectedValue)
 }
 
 INSTANTIATE_TEST_SUITE_P(NodeEditorLive, NodeEditorLive_testScripted, ::testing::Values(
+    std::make_tuple("etc/tests/NodeEditorLive/CopyNode.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/SetActiveGraphSelf.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/LoadMultipleChildren.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/LoadNested.lua"),

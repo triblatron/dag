@@ -1,0 +1,73 @@
+Graph
+{
+  numNodes : 1
+  className : "GroupTyped"
+  Node
+  {
+    Class
+    {
+      errod : 0
+    }
+    id : 0
+    name : "grouptyped1"
+    category : 5
+    flags : 0
+    x : 804
+    y : 670
+    script :     SerialId
+    {
+      id : 0
+    }
+  }
+  numPorts : 2
+  Port
+  {
+    id : 0
+    name : "out1"
+    direction : 2
+    initialValue :     Value
+    {
+      type : 9
+      value : 1
+    }
+  }
+  Port
+  {
+    id : 1
+    name : "in1"
+    direction : 1
+    initialValue :     Value
+    {
+      type : 9
+      value : 2
+    }
+  }
+  numChildren : 0
+  numSignalPathPorts : 0
+  numNodePorts : 1
+  NodePort
+  {
+    node : 0
+    numPorts : 2
+    port : 0
+    value :     Value
+    {
+      type : 9
+      value : 1
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+    port : 1
+    value :     Value
+    {
+      type : 9
+      value : 2
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+  }
+}
