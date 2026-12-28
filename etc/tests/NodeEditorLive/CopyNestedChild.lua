@@ -1,18 +1,82 @@
 root=
 {
+	cases=
+	{
+		{
+			name="Load an Graph with a nested child Graph and copy it",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/NestedChildGraph.txt",
+				},
+				{
+					commandIndex=1,
+					name="selection",
+					value=
+					{
+						typeIndex="TYPE_VALUE",
+						valueType="TYPE_VECTOR",
+						value=
+						{
+							{
+								typeIndex="TYPE_VALUE",
+								valueType="TYPE_UINT32",
+								value=5,
+							},
+						},
+					},
+				},
+			},
+			assertions=
+			{
+			},
+		},
+		{
+			name="Load an Graph with a nested connected child Graph and copy it",
+			subs=
+			{
+				{
+					commandIndex=0,
+					name="filename",
+					value="etc/tests/NodeEditorLive/ConnectedNestedChildGraph.txt",
+				},
+				{
+					commandIndex=1,
+					name="selection",
+					value=
+					{
+						typeIndex="TYPE_VALUE",
+						valueType="TYPE_VECTOR",
+						value=
+						{
+							{
+								typeIndex="TYPE_VALUE",
+								valueType="TYPE_UINT32",
+								value=5,
+							},
+						},
+					},
+				},
+			},
+			assertions=
+			{
+			},
+		},
+	},
 	items=
 	{
 		{
 			cmd="COMMAND_DESERIALISE",
 			serialiseFormat="SERIALISE_FLAT",
-			filename="etc/tests/NodeEditorLive/NestedChildGraph.txt",
+			filename="",
 		},
 		{
 			cmd="COMMAND_SELECT",
 			selectionMode="SELECTION_SET",
 			selection=
 			{
-				5
 			},
 		},
 		{
