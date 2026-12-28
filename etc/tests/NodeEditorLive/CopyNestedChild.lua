@@ -1,0 +1,33 @@
+root=
+{
+	items=
+	{
+		{
+			cmd="COMMAND_DESERIALISE",
+			serialiseFormat="SERIALISE_FLAT",
+			filename="etc/tests/NodeEditorLive/NestedChildGraph.txt",
+		},
+		{
+			cmd="COMMAND_SELECT",
+			selectionMode="SELECTION_SET",
+			selection=
+			{
+				5
+			},
+		},
+		{
+			cmd="COMMAND_COPY_NODE",
+			assertions=
+			{
+				{
+					path="activeGraph.children[0].numChildren",
+					value=1,
+				},
+				{
+					path="activeGraph.children[1].numChildren",
+					value=1,
+				},
+			},
+		},
+	},
+}
