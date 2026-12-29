@@ -367,7 +367,7 @@ namespace dag
                 {
                     mode = static_cast<NodeEditorLive::SelectionMode>(arg1.cast(dagbase::Variant::TYPE_UINT).asUint32());
                 }
-                NodeIDArray selectedNodes;
+                dagbase::NodeIDArray selectedNodes;
                 // dagbase::printStack(lua.get());
                 // The CommandSystem is the last item on the stack, so we want to stop before we get to it.
                 for (int i=3; i<lua.top(); ++i)
@@ -770,7 +770,7 @@ namespace dag
     }
 
     dagbase::Status select(dagbase::CommandSystem &cmdSys, dag::NodeEditorInterface::SelectionMode mode,
-        const dag::NodeIDArray &selection)
+        const dagbase::NodeIDArray &selection)
     {
         if (auto cmd = static_cast<NodeEditorCommand*>(cmdSys.instantiateCommand(NodeEditorCommand::COMMAND_SELECT)); cmd)
         {

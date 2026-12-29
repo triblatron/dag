@@ -166,8 +166,7 @@ namespace dag
         static void dispatch(dagbase::CommandSystem& cmdSys, std::uint32_t opcode, dagbase::Lua& lua);
     public:
         Command cmd{COMMAND_UNKNOWN};
-        using NodeIDArray = std::vector<dagbase::NodeID>;
-        NodeIDArray selection;
+        dagbase::NodeIDArray selection;
         std::string nodeClass;
         std::string nodeName;
         dagbase::PortID fromPort{ dagbase::PortID::INVALID_ID };
@@ -197,12 +196,11 @@ namespace dag
         NodeEditorLive* _nodeEditor{nullptr};
         NodeEditorCommand* _decoratee{nullptr};
     };
-    using NodeIDArray = std::vector<dagbase::NodeID>;
 
     dagbase::Status DAG_API createNode(dagbase::CommandSystem& cmdSys, const std::string& nodeClass, const std::string& nodeName);
     dagbase::Status DAG_API connect(dagbase::CommandSystem& cmdSys, dagbase::PortID fromPort, dagbase::PortID toPort);
     dagbase::Status DAG_API disconnect(dagbase::CommandSystem& cmdSys, dagbase::SignalPathID signalPath);
-    dagbase::Status DAG_API select(dagbase::CommandSystem& cmdSys, dag::NodeEditorInterface::SelectionMode mode, const dag::NodeIDArray & selection);
+    dagbase::Status DAG_API select(dagbase::CommandSystem& cmdSys, dag::NodeEditorInterface::SelectionMode mode, const dagbase::NodeIDArray & selection);
     dagbase::Status DAG_API loadScripts(dagbase::CommandSystem& cmdSys, const std::string& filename);
     dagbase::Status DAG_API attachScript(dagbase::CommandSystem& cmdSys, const std::string& funcName);
     dagbase::Status DAG_API serialise(dagbase::CommandSystem& cmdSys, const std::string& filename, dag::NodeEditorLive::SerialiseFormat format);

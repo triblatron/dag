@@ -940,7 +940,7 @@ struct NodeEditorLiveScriptItem
 
 public:
     dag::NodeEditorCommand::Command opcode{ dag::NodeEditorCommand::COMMAND_UNKNOWN };
-    dag::NodeIDArray selection;
+    dagbase::NodeIDArray selection;
     std::string nodeClass;
     std::string nodeName;
     dagbase::PortID fromPort{ dagbase::PortID::INVALID_ID };
