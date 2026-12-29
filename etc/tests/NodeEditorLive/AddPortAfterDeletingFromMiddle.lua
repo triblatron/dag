@@ -97,6 +97,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test2",
+			direction="DIR_OUT",
             description="After adding the second Port",
 			status=
 			{
@@ -136,6 +137,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test3",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -226,6 +228,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test4",
+			direction="DIR_INTERNAL",
 			status=
 			{
 				statusCode="STATUS_OK",

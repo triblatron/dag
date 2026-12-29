@@ -30,6 +30,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -93,6 +94,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test",
+			direction="DIR_OUT",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -169,6 +171,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="test",
+			direction="DIR_INTERNAL",
 			status=
 			{
 				statusCode="STATUS_OK",

@@ -30,6 +30,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testDouble",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -68,6 +69,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testInt64",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -106,6 +108,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testUInt64",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -146,6 +149,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testInt32",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -186,6 +190,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testUInt32",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -226,6 +231,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testInt16",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -266,6 +272,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testUInt16",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -306,6 +313,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testInt8",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -346,6 +354,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testUInt8",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -386,6 +395,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testBool",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -426,6 +436,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testString",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",
@@ -466,6 +477,7 @@ root=
 			cmd="COMMAND_ADD_PORT",
 			node=0,
 			name="testVector",
+			direction="DIR_IN",
 			status=
 			{
 				statusCode="STATUS_OK",

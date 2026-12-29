@@ -783,6 +783,13 @@ namespace dag
     {
         dagbase::Status status{dagbase::Status::STATUS_UNKNOWN};
 
+        if (direction == dagbase::PortDirection::DIR_UNKNOWN)
+        {
+            status.status = dagbase::Status::STATUS_ARGUMENT_OUT_OF_RANGE;
+
+            return status;
+        }
+
         if (_graph && _activeGraph)
         {
             if (auto node = _activeGraph->node(nodeId); node)
