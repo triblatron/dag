@@ -1,0 +1,516 @@
+Graph
+{
+  numNodes : 3
+  className : "FooTyped"
+  Node
+  {
+    Class
+    {
+      errod : 0
+    }
+    id : 2
+    name : "footyped1"
+    category : 2
+    flags : 0
+    x : 1064
+    y : 670
+    script :     SerialId
+    {
+      id : 0
+    }
+  }
+  className : "BarTyped"
+  Node
+  {
+    Class
+    {
+      errod : 0
+    }
+    id : 3
+    name : "bartyped1"
+    category : 1
+    flags : 0
+    x : 641
+    y : 659
+    script :     SerialId
+    {
+      id : 0
+    }
+  }
+  className : "GraphNode"
+  Node
+  {
+    Class
+    {
+      errod : 0
+    }
+    id : 9
+    name : "child0"
+    category : 5
+    flags : 0
+    x : 853.5
+    y : 671.5
+    script :     SerialId
+    {
+      id : 0
+    }
+  }
+  numPorts : 2
+  Port
+  {
+    id : 4
+    name : "in1"
+    direction : 1
+    initialValue :     Value
+    {
+      type : 9
+      value : 1
+    }
+  }
+  Port
+  {
+    id : 5
+    name : "out1"
+    direction : 2
+    initialValue :     Value
+    {
+      type : 9
+      value : 1
+    }
+  }
+  numChildren : 1
+  Graph
+  {
+    numNodes : 3
+    className : "GraphNode"
+    Node
+    {
+      Class
+      {
+        errod : 0
+      }
+      id : 6
+      name : "child0"
+      category : 5
+      flags : 0
+      x : 853.5
+      y : 671.5
+      script :       SerialId
+      {
+        id : 0
+      }
+    }
+    className : "Boundary"
+    Node
+    {
+      Class
+      {
+        errod : 0
+      }
+      id : 7
+      name : "boundaryInput"
+      category : 5
+      flags : 0
+      x : 641
+      y : 659
+      script :       SerialId
+      {
+        id : 0
+      }
+    }
+    className : "Boundary"
+    Node
+    {
+      Class
+      {
+        errod : 0
+      }
+      id : 8
+      name : "boundaryOutput"
+      category : 5
+      flags : 0
+      x : 1064
+      y : 670
+      script :       SerialId
+      {
+        id : 0
+      }
+    }
+    numPorts : 0
+    numChildren : 1
+    Graph
+    {
+      numNodes : 4
+      className : "GroupTyped"
+      Node
+      {
+        Class
+        {
+          errod : 0
+        }
+        id : 0
+        name : "grouptyped1"
+        category : 5
+        flags : 0
+        x : 782
+        y : 674
+        script :         SerialId
+        {
+          id : 0
+        }
+      }
+      className : "GroupTyped"
+      Node
+      {
+        Class
+        {
+          errod : 0
+        }
+        id : 1
+        name : "grouptyped1"
+        category : 5
+        flags : 0
+        x : 925
+        y : 669
+        script :         SerialId
+        {
+          id : 0
+        }
+      }
+      className : "Boundary"
+      Node
+      {
+        Class
+        {
+          errod : 0
+        }
+        id : 4
+        name : "boundaryInput"
+        category : 5
+        flags : 0
+        x : 641
+        y : 659
+        script :         SerialId
+        {
+          id : 0
+        }
+      }
+      className : "Boundary"
+      Node
+      {
+        Class
+        {
+          errod : 0
+        }
+        id : 5
+        name : "boundaryOutput"
+        category : 5
+        flags : 0
+        x : 1064
+        y : 670
+        script :         SerialId
+        {
+          id : 0
+        }
+      }
+      numPorts : 8
+      Port
+      {
+        id : 0
+        name : "out1"
+        direction : 2
+        initialValue :         Value
+        {
+          type : 9
+          value : 1
+        }
+      }
+      Port
+      {
+        id : 1
+        name : "in1"
+        direction : 1
+        initialValue :         Value
+        {
+          type : 9
+          value : 2
+        }
+      }
+      Port
+      {
+        id : 2
+        name : "out1"
+        direction : 2
+        initialValue :         Value
+        {
+          type : 9
+          value : 1
+        }
+      }
+      Port
+      {
+        id : 3
+        name : "in1"
+        direction : 1
+        initialValue :         Value
+        {
+          type : 9
+          value : 2
+        }
+      }
+      Port
+      {
+        id : 6
+        name : "out1"
+        direction : 2
+        initialValue :         Value
+        {
+          type : 9
+          value : 1
+        }
+      }
+      Port
+      {
+        id : 7
+        name : "in1"
+        direction : 1
+        initialValue :         Value
+        {
+          type : 9
+          value : 2
+        }
+      }
+      Port
+      {
+        id : 8
+        name : "in1"
+        direction : 1
+        initialValue :         Value
+        {
+          type : 9
+          value : 1
+        }
+      }
+      Port
+      {
+        id : 9
+        name : "out1"
+        direction : 2
+        initialValue :         Value
+        {
+          type : 9
+          value : 1
+        }
+      }
+      numChildren : 0
+      numSignalPathPorts : 3
+      SignalPathPort
+      {
+        id : 1
+        from : 0
+        to : 3
+      }
+      SignalPathPort
+      {
+        id : 3
+        from : 6
+        to : 1
+      }
+      SignalPathPort
+      {
+        id : 5
+        from : 2
+        to : 8
+      }
+      numNodePorts : 4
+      NodePort
+      {
+        node : 0
+        numPorts : 2
+        port : 0
+        value :         Value
+        {
+          type : 9
+          value : 1
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+        port : 1
+        value :         Value
+        {
+          type : 9
+          value : 2
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+      }
+      NodePort
+      {
+        node : 1
+        numPorts : 2
+        port : 2
+        value :         Value
+        {
+          type : 9
+          value : 1
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+        port : 3
+        value :         Value
+        {
+          type : 9
+          value : 2
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+      }
+      NodePort
+      {
+        node : 4
+        numPorts : 2
+        port : 6
+        value :         Value
+        {
+          type : 9
+          value : 1
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+        port : 7
+        value :         Value
+        {
+          type : 9
+          value : 2
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+      }
+      NodePort
+      {
+        node : 5
+        numPorts : 2
+        port : 8
+        value :         Value
+        {
+          type : 9
+          value : 1
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+        port : 9
+        value :         Value
+        {
+          type : 9
+          value : 1
+        }
+        metaPort :         MetaPort
+        {
+          flags : 1
+        }
+      }
+    }
+    numSignalPathPorts : 0
+    childIndex : 0
+    numNodePorts : 3
+    NodePort
+    {
+      node : 6
+      numPorts : 2
+      port : 7
+      value :       Value
+      {
+        type : 9
+        value : 2
+      }
+      metaPort :       MetaPort
+      {
+        flags : 0
+      }
+      port : 9
+      value :       Value
+      {
+        type : 9
+        value : 1
+      }
+      metaPort :       MetaPort
+      {
+        flags : 0
+      }
+    }
+    NodePort
+    {
+      node : 7
+      numPorts : 0
+    }
+    NodePort
+    {
+      node : 8
+      numPorts : 0
+    }
+  }
+  numSignalPathPorts : 2
+  SignalPathPort
+  {
+    id : 4
+    from : 5
+    to : 7
+  }
+  SignalPathPort
+  {
+    id : 6
+    from : 9
+    to : 4
+  }
+  childIndex : 0
+  numNodePorts : 3
+  NodePort
+  {
+    node : 2
+    numPorts : 1
+    port : 4
+    value :     Value
+    {
+      type : 9
+      value : 1
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+  }
+  NodePort
+  {
+    node : 3
+    numPorts : 1
+    port : 5
+    value :     Value
+    {
+      type : 9
+      value : 1
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+  }
+  NodePort
+  {
+    node : 9
+    numPorts : 0
+  }
+}
