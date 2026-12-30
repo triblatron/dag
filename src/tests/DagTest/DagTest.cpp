@@ -1143,6 +1143,7 @@ TEST_P(NodeEditorLive_testScripted, testExpectedValue)
 INSTANTIATE_TEST_SUITE_P(NodeEditorLive, NodeEditorLive_testScripted, ::testing::Values(
     std::make_tuple("etc/tests/NodeEditorLive/CreateChildFromGraphNode.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CreateChildFromMultipleInternals.lua"),
+    std::make_tuple("etc/tests/NodeEditorLive/CreateChildFromMultipleInternals.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CopyNestedChild.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/CopyNode.lua"),
     std::make_tuple("etc/tests/NodeEditorLive/SetActiveGraphSelf.lua"),
