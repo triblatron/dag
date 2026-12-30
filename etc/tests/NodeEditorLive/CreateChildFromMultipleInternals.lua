@@ -3,7 +3,7 @@ root=
 	cases=
 	{
 		{
-			name="Load an Graph with one Node and copy it",
+			name="Load an Graph with a GraphNode created from multiple internal Nodes",
 			subs=
 			{
 				{

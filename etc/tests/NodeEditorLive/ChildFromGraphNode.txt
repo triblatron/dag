@@ -8,12 +8,12 @@ Graph
     {
       errod : 0
     }
-    id : 2
+    id : 1
     name : "footyped1"
     category : 2
     flags : 0
-    x : 1064
-    y : 670
+    x : 1054
+    y : 431
     script :     SerialId
     {
       id : 0
@@ -26,12 +26,12 @@ Graph
     {
       errod : 0
     }
-    id : 3
+    id : 2
     name : "bartyped1"
     category : 1
     flags : 0
-    x : 641
-    y : 659
+    x : 696
+    y : 415
     script :     SerialId
     {
       id : 0
@@ -44,12 +44,12 @@ Graph
     {
       errod : 0
     }
-    id : 9
+    id : 8
     name : "child0"
     category : 5
     flags : 0
-    x : 853.5
-    y : 671.5
+    x : 884
+    y : 417
     script :     SerialId
     {
       id : 0
@@ -58,7 +58,7 @@ Graph
   numPorts : 2
   Port
   {
-    id : 4
+    id : 2
     name : "in1"
     direction : 1
     initialValue :     Value
@@ -69,7 +69,7 @@ Graph
   }
   Port
   {
-    id : 5
+    id : 3
     name : "out1"
     direction : 2
     initialValue :     Value
@@ -89,12 +89,30 @@ Graph
       {
         errod : 0
       }
-      id : 6
+      id : 5
       name : "child0"
       category : 5
       flags : 0
-      x : 853.5
-      y : 671.5
+      x : 884
+      y : 417
+      script :       SerialId
+      {
+        id : 0
+      }
+    }
+    className : "Boundary"
+    Node
+    {
+      Class
+      {
+        errod : 0
+      }
+      id : 6
+      name : "boundaryInput"
+      category : 5
+      flags : 0
+      x : 696
+      y : 415
       script :       SerialId
       {
         id : 0
@@ -108,29 +126,11 @@ Graph
         errod : 0
       }
       id : 7
-      name : "boundaryInput"
-      category : 5
-      flags : 0
-      x : 641
-      y : 659
-      script :       SerialId
-      {
-        id : 0
-      }
-    }
-    className : "Boundary"
-    Node
-    {
-      Class
-      {
-        errod : 0
-      }
-      id : 8
       name : "boundaryOutput"
       category : 5
       flags : 0
-      x : 1064
-      y : 670
+      x : 1054
+      y : 431
       script :       SerialId
       {
         id : 0
@@ -140,7 +140,7 @@ Graph
     numChildren : 1
     Graph
     {
-      numNodes : 4
+      numNodes : 3
       className : "GroupTyped"
       Node
       {
@@ -152,26 +152,26 @@ Graph
         name : "grouptyped1"
         category : 5
         flags : 0
-        x : 782
-        y : 674
+        x : 884
+        y : 417
         script :         SerialId
         {
           id : 0
         }
       }
-      className : "GroupTyped"
+      className : "Boundary"
       Node
       {
         Class
         {
           errod : 0
         }
-        id : 1
-        name : "grouptyped1"
+        id : 3
+        name : "boundaryInput"
         category : 5
         flags : 0
-        x : 925
-        y : 669
+        x : 696
+        y : 415
         script :         SerialId
         {
           id : 0
@@ -185,35 +185,17 @@ Graph
           errod : 0
         }
         id : 4
-        name : "boundaryInput"
-        category : 5
-        flags : 0
-        x : 641
-        y : 659
-        script :         SerialId
-        {
-          id : 0
-        }
-      }
-      className : "Boundary"
-      Node
-      {
-        Class
-        {
-          errod : 0
-        }
-        id : 5
         name : "boundaryOutput"
         category : 5
         flags : 0
-        x : 1064
-        y : 670
+        x : 1054
+        y : 431
         script :         SerialId
         {
           id : 0
         }
       }
-      numPorts : 8
+      numPorts : 6
       Port
       {
         id : 0
@@ -238,7 +220,7 @@ Graph
       }
       Port
       {
-        id : 2
+        id : 4
         name : "out1"
         direction : 2
         initialValue :         Value
@@ -249,7 +231,7 @@ Graph
       }
       Port
       {
-        id : 3
+        id : 5
         name : "in1"
         direction : 1
         initialValue :         Value
@@ -261,8 +243,8 @@ Graph
       Port
       {
         id : 6
-        name : "out1"
-        direction : 2
+        name : "in1"
+        direction : 1
         initialValue :         Value
         {
           type : 9
@@ -272,28 +254,6 @@ Graph
       Port
       {
         id : 7
-        name : "in1"
-        direction : 1
-        initialValue :         Value
-        {
-          type : 9
-          value : 2
-        }
-      }
-      Port
-      {
-        id : 8
-        name : "in1"
-        direction : 1
-        initialValue :         Value
-        {
-          type : 9
-          value : 1
-        }
-      }
-      Port
-      {
-        id : 9
         name : "out1"
         direction : 2
         initialValue :         Value
@@ -303,26 +263,20 @@ Graph
         }
       }
       numChildren : 0
-      numSignalPathPorts : 3
+      numSignalPathPorts : 2
       SignalPathPort
       {
-        id : 1
-        from : 0
-        to : 3
-      }
-      SignalPathPort
-      {
-        id : 3
-        from : 6
+        id : 2
+        from : 4
         to : 1
       }
       SignalPathPort
       {
-        id : 5
-        from : 2
-        to : 8
+        id : 4
+        from : 0
+        to : 6
       }
-      numNodePorts : 4
+      numNodePorts : 3
       NodePort
       {
         node : 0
@@ -350,9 +304,9 @@ Graph
       }
       NodePort
       {
-        node : 1
+        node : 3
         numPorts : 2
-        port : 2
+        port : 4
         value :         Value
         {
           type : 9
@@ -362,7 +316,7 @@ Graph
         {
           flags : 1
         }
-        port : 3
+        port : 5
         value :         Value
         {
           type : 9
@@ -391,31 +345,6 @@ Graph
         value :         Value
         {
           type : 9
-          value : 2
-        }
-        metaPort :         MetaPort
-        {
-          flags : 1
-        }
-      }
-      NodePort
-      {
-        node : 5
-        numPorts : 2
-        port : 8
-        value :         Value
-        {
-          type : 9
-          value : 1
-        }
-        metaPort :         MetaPort
-        {
-          flags : 1
-        }
-        port : 9
-        value :         Value
-        {
-          type : 9
           value : 1
         }
         metaPort :         MetaPort
@@ -429,9 +358,9 @@ Graph
     numNodePorts : 3
     NodePort
     {
-      node : 6
+      node : 5
       numPorts : 2
-      port : 7
+      port : 5
       value :       Value
       {
         type : 9
@@ -441,7 +370,7 @@ Graph
       {
         flags : 0
       }
-      port : 9
+      port : 7
       value :       Value
       {
         type : 9
@@ -454,35 +383,50 @@ Graph
     }
     NodePort
     {
-      node : 7
+      node : 6
       numPorts : 0
     }
     NodePort
     {
-      node : 8
+      node : 7
       numPorts : 0
     }
   }
   numSignalPathPorts : 2
   SignalPathPort
   {
-    id : 4
-    from : 5
-    to : 7
+    id : 3
+    from : 3
+    to : 5
   }
   SignalPathPort
   {
-    id : 6
-    from : 9
-    to : 4
+    id : 5
+    from : 7
+    to : 2
   }
   childIndex : 0
   numNodePorts : 3
   NodePort
   {
+    node : 1
+    numPorts : 1
+    port : 2
+    value :     Value
+    {
+      type : 9
+      value : 1
+    }
+    metaPort :     MetaPort
+    {
+      flags : 1
+    }
+  }
+  NodePort
+  {
     node : 2
     numPorts : 1
-    port : 4
+    port : 3
     value :     Value
     {
       type : 9
@@ -495,22 +439,7 @@ Graph
   }
   NodePort
   {
-    node : 3
-    numPorts : 1
-    port : 5
-    value :     Value
-    {
-      type : 9
-      value : 1
-    }
-    metaPort :     MetaPort
-    {
-      flags : 1
-    }
-  }
-  NodePort
-  {
-    node : 9
+    node : 8
     numPorts : 0
   }
 }

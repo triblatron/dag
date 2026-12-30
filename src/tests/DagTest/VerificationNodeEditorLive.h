@@ -189,6 +189,17 @@ struct ExistingNodeEditorLive
             {
                 propertyStr << prop.first << " = " << prop.second << '\n';
             }
+
+            for (const auto& prop : from)
+            {
+                propertyStr << "from." << prop.first << " = " << prop.second << '\n';
+            }
+
+            for (const auto& prop : to)
+            {
+                propertyStr << "to." << prop.first << " = " << prop.second << '\n';
+            }
+
             ASSERT_EQ(count, actualCount) << description << ":Expected class " << className << " to have properties:\n" << propertyStr.str();
 
         }

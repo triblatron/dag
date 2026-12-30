@@ -415,7 +415,7 @@ namespace dag
                 auto child = new dagbase::Graph();
 
                 child->setNodeLibrary(_nodeLib);
-                // We create Nodes using the parent Graph for consistency of IDs.
+                // We create Nodes using the root Graph for consistency of IDs.
                 auto boundaryInput = _graph->createNode("Boundary","boundaryInput");
                 float meanInputPos[2]{};
                 meanPosition(_selection->externalInputs(), meanInputPos);
@@ -435,32 +435,37 @@ namespace dag
                 const NodeArray& inputs = _selection->inputs();
                 for (auto input : inputs)
                 {
-                    _activeGraph->eachSignalPath([this, input, &toRemove](dagbase::SignalPath* signalPath) {
+                    _activeGraph->depthFirstTraversal([this, input, &toRemove](dagbase::SignalPath* signalPath) {
                         // If the destination is an input and the source is not selected
-                        if (signalPath->destNode() == input && !_selection->isSelected(signalPath->sourceNode()))
+                        if (signalPath->destNode() == input || signalPath->destSharedNode() == input)
                         {
-                            signalPath->markRemoved();
-                            toRemove.emplace_back(signalPath);
+                            if (!_selection->isSelected(signalPath->sourceNode()))
+                            {
+                                signalPath->markRemoved();
+                                toRemove.emplace_back(signalPath);
+                            }
                         }
                         return true;
-                    });
 
+                    });
                 }
 
                 const auto& outputs = _selection->outputs();
                 for (auto output : outputs)
                 {
-                    _activeGraph->eachSignalPath([this, output, &toRemove](dagbase::SignalPath* signalPath) {
+                    _activeGraph->depthFirstTraversal([this, output, &toRemove](dagbase::SignalPath* signalPath) {
                         // If the source is an output and the destination is not selected then remove it
-                        if (signalPath->sourceNode() == output && !_selection->isSelected(signalPath->destNode()))
+                        if (signalPath->sourceNode() == output || signalPath->sourceSharedNode() == output)
                         {
-                            signalPath->markRemoved();
-                            toRemove.emplace_back(signalPath);
+                            if (!_selection->isSelected(signalPath->destNode()))
+                            {
+                                signalPath->markRemoved();
+                                toRemove.emplace_back(signalPath);
+                            }
                         }
                         return true;
                     });
                 }
-
 
                 // Add SignalPaths from
                 // Use the root Graph as the KeyGenerator for unique IDs
@@ -470,7 +475,7 @@ namespace dag
                 // Remove SignalPaths that have been marked removed.
                 for (auto signalPath : toRemove)
                 {
-                    _activeGraph->deleteSignalPath(signalPath);
+                    signalPath->parent()->deleteSignalPath(signalPath);
                 }
 
                 // This needs to go here to pick up the Ports that have been added.
